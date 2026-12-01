@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
+
 import 'app_text_theme.dart';
 
 class AppTheme {
   static ThemeData darkTheme = ThemeData(
+    textTheme: AppTextTheme.darkTextTheme,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: AppColors.background,
     primaryColor: AppColors.primary,
