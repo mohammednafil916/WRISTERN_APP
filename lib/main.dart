@@ -1,16 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-void main(){
-  runApp(WRISTERN());
-}
+import 'package:wristern_app/app/app.dart';
 
-class WRISTERN extends StatelessWidget {
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-    );
-  }
+void main() {
+  runApp(const WristernApp());
 }
