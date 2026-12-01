@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  static const Color background = Color(0xFF121212);
-  static const Color surface = Color(0xFF1E1E1E);
+  static const Color background = Color.fromARGB(255, 18, 18, 18);
+  static const Color surface = Color.fromARGB(255, 30, 30, 30);
 
-  static const Color primary = Color(0xFFD4AF37);
-  static const Color secondary = Color(0xFFB8860B);
+  static const Color primary = Color.fromARGB(255, 212, 175, 55);
+  static const Color secondary = Color.fromARGB(255, 184, 134, 11);
 
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFFBDBDBD);
+  static const Color textPrimary = Color.fromARGB(255, 255, 255, 255);
+  static const Color textSecondary = Color.fromARGB(255, 190, 190, 190);
 
-  static const Color error = Color(0xFFE53935);
-  static const Color success = Color(0xFF2EAD68);
+  static const Color error = Color.fromARGB(255, 229, 57, 53);
+  static const Color success = Color.fromARGB(255, 46, 173, 104);
 }
