@@ -1,17 +1,60 @@
-# wristern_app
+# WRISTERN ⌚
 
-A new Flutter project.
+**A Modern Watch E-Commerce Application**
 
-## Getting Started
+WRISTERN is a Flutter-based watch e-commerce application designed to provide a smooth shopping experience for customers and an efficient management system for administrators.
 
-This project is a starting point for a Flutter application.
+The application combines customer shopping features and administrative management in a single application, with role-based access.
 
-A few resources to get you started if this is your first Flutter project:
+## 🚀 Project Overview
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+WRISTERN allows customers to explore watches, manage their shopping carts, place orders, and track their purchases.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Administrators can manage products, monitor orders, and manage the overall store.
+
+## ✨ Key Features
+
+### 👤 User Side
+- User Registration and Login
+- Google Authentication
+- OTP Authentication
+- Browse Watches
+- Search and Filter Products
+- Product Details
+- Shopping Cart
+- Checkout
+- Order Management
+- User Profile
+
+### 🛠️ Admin Side
+- Admin Authentication
+- Admin Dashboard
+- Product Management
+- Add, Edit and Delete Products
+- Product Image Upload
+- Order Management
+- Manage Customer Orders
+- Profile Management
+
+## 🧰 Tech Stack
+
+- **Frontend:** Flutter & Dart
+- **Backend:** Supabase
+- **Database:** PostgreSQL
+- **Authentication:** Supabase Auth
+- **Storage:** Supabase Storage
+- **State Management:** Riverpod
+
+## 📂 Project Structure
+
+The project follows a feature-based folder structure to maintain clean, organized and scalable code.
+
+## 🎯 Project Goals
+
+- Learn real-world Supabase integration with Flutter.
+- Understand PostgreSQL database design.
+- Implement Row Level Security (RLS).
+- Build role-based authentication and authorization.
+- Understand database relationships.
+- Implement image uploads using Supabase Storage.
+- Practice clean architecture and scalable project development.
