@@ -6,6 +6,7 @@ import 'package:wristern_app/core/widgets/app_error.dart';
 import 'package:wristern_app/app/splash/splash_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:wristern_app/features/auth/views/signup_screen.dart';
 
 class AppStartup extends StatefulWidget {
   const AppStartup({super.key});
@@ -62,8 +63,7 @@ class _AppStartupState extends State<AppStartup> {
             onRetry: _retryInitialization,
           );
         }
-
-        return const Scaffold(body: Center(child: Text('WRISTERN')));
+        return const SignupScreen();
       },
     );
   }
