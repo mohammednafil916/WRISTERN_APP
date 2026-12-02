@@ -16,4 +16,16 @@ class AuthRepository {
 
     return response;
   }
+
+  Future<AuthResponse> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _supabase.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+
+    return response;
+  }
 }

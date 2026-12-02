@@ -4,6 +4,7 @@ import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
 import 'package:wristern_app/features/auth/viewmodels/signup_viewmodel.dart';
 import 'package:wristern_app/core/widgets/app_text_field.dart';
+import 'package:wristern_app/features/auth/views/login_screen.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -227,7 +228,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
                   // Login Navigation
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LoginScreen(),
+                        ),
+                      );
+                    },
                     child: const Text('Already have an account? Sign In'),
                   ),
                 ],
