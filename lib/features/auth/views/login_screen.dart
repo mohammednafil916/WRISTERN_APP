@@ -161,6 +161,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : const Text('Sign In'),
                   ),
 
+                  const SizedBox(height: 16),
+
+                  OutlinedButton(
+                    onPressed: loginState.isLoading
+                        ? null
+                        : () {
+                            ref
+                                .read(loginViewModelProvider.notifier)
+                                .signInWithGoogle();
+                          },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textPrimary,
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/images/google.png',
+                          height: 22,
+                          width: 22,
+                        ),
+                        const SizedBox(width: 12),
+                        const Text('Continue with Google'),
+                      ],
+                    ),
+                  ),
+
                   const SizedBox(height: 18),
 
                   // Signup Navigation
