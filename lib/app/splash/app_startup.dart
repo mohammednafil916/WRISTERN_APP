@@ -4,6 +4,8 @@ import 'package:wristern_app/core/config/supabase_config.dart';
 import 'package:wristern_app/core/errors/error_handler.dart';
 import 'package:wristern_app/core/widgets/app_error.dart';
 import 'package:wristern_app/app/splash/splash_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class AppStartup extends StatefulWidget {
   const AppStartup({super.key});
@@ -22,13 +24,21 @@ class _AppStartupState extends State<AppStartup> {
   }
 
   Future<void> _initializeSupabase() async {
-    await Future.wait([
-      Supabase.initialize(
-        url: SupabaseConfig.supabaseUrl,
-        publishableKey: SupabaseConfig.publishableKey,
-      ),
-      Future.delayed(const Duration(seconds: 3)),
-    ]);
+    final minimumSplashDuration = Future.delayed(const Duration(seconds: 2));
+
+    await SharedPreferences.getInstance();
+
+    await Hive.initFlutter();
+
+    await Hive.openBox('catalog_cache_box');
+    await Hive.openBox('guest_cart_box');
+
+    await Supabase.initialize(
+      url: SupabaseConfig.supabaseUrl,
+      publishableKey: SupabaseConfig.publishableKey,
+    );
+
+    await minimumSplashDuration;
   }
 
   void _retryInitialization() {
