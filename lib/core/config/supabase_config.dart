@@ -1,11 +1,6 @@
 class SupabaseConfig {
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseUrl = 'https://gaozajkxblbmakgtwigu.supabase.co';
 
-  static const String publishableKey = String.fromEnvironment(
-    'SUPABASE_PUBLISHABLE_KEY',
-  );
-
-  static bool get isConfigured {
-    return supabaseUrl.isNotEmpty && publishableKey.isNotEmpty;
-  }
+  static const String publishableKey =
+      'sb_publishable_ZzgWstWMUpaBF2Y_1croCg_0fkK3vgX';
 }
