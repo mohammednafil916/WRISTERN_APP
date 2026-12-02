@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:wristern_app/app/splash/app_startup.dart';
+import 'package:wristern_app/app/startup/app_startup.dart';
 import 'package:wristern_app/app/theme/app_theme.dart';
 
 class WristernApp extends StatelessWidget {

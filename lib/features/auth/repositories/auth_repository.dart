@@ -38,4 +38,15 @@ class AuthRepository {
 
     return response;
   }
+
+  Stream<AuthState> get authStateChanges async* {
+    // Send the current authentication session first.
+    yield AuthState(
+      AuthChangeEvent.initialSession,
+      _supabase.auth.currentSession,
+    );
+
+    // Listen for future authentication changes.
+    yield* _supabase.auth.onAuthStateChange;
+  }
 }

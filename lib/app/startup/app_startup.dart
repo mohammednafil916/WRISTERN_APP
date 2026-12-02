@@ -3,10 +3,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wristern_app/core/config/supabase_config.dart';
 import 'package:wristern_app/core/errors/error_handler.dart';
 import 'package:wristern_app/core/widgets/app_error.dart';
-import 'package:wristern_app/app/splash/splash_screen.dart';
+import 'package:wristern_app/app/startup/splash_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:wristern_app/features/auth/views/signup_screen.dart';
+import 'package:wristern_app/features/auth/views/login_screen.dart';
 
 class AppStartup extends StatefulWidget {
   const AppStartup({super.key});
@@ -63,7 +63,7 @@ class _AppStartupState extends State<AppStartup> {
             onRetry: _retryInitialization,
           );
         }
-        return const SignupScreen();
+        return const LoginScreen();
       },
     );
   }
