@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:wristern_app/app/splash/app_startup.dart';
 import 'package:wristern_app/app/theme/app_theme.dart';
 
 class WristernApp extends StatelessWidget {
@@ -10,7 +11,7 @@ class WristernApp extends StatelessWidget {
       title: 'WRISTERN',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: const Scaffold(body: Center(child: Text('WRISTERN'))),
+      home: const AppStartup(),
     );
   }
 }
