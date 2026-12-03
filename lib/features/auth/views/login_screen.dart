@@ -26,6 +26,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      ref.read(loginViewModelProvider.notifier).resetState();
+    });
+  }
+
   void _login() {
     if (!_formKey.currentState!.validate()) {
       return;

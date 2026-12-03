@@ -11,6 +11,10 @@ class AuthViewModel extends StreamNotifier<AuthState> {
 
     return _authRepository.authStateChanges;
   }
+
+  Future<void> signOut() async {
+    await _authRepository.signOut();
+  }
 }
 
 final authViewModelProvider = StreamNotifierProvider<AuthViewModel, AuthState>(

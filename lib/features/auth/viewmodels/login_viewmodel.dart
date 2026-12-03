@@ -23,6 +23,10 @@ class LoginViewModel extends Notifier<LoginState> {
     return const LoginState();
   }
 
+  void resetState() {
+    state = const LoginState();
+  }
+
   Future<void> login({required String email, required String password}) async {
     state = const LoginState(isLoading: true);
 

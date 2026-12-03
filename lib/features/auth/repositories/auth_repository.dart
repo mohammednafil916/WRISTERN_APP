@@ -49,4 +49,8 @@ class AuthRepository {
     // Listen for future authentication changes.
     yield* _supabase.auth.onAuthStateChange;
   }
+
+  Future<void> signOut() async {
+    await _supabase.auth.signOut();
+  }
 }
