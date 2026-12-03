@@ -4,7 +4,8 @@ import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
 import 'package:wristern_app/core/widgets/app_text_field.dart';
 import 'package:wristern_app/features/auth/viewmodels/login_viewmodel.dart';
-import 'package:wristern_app/features/auth/views/signup_screen.dart';
+import 'package:wristern_app/features/auth/viewmodels/otp_viewmodel.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -20,13 +21,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
 
   @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  @override
   void initState() {
     super.initState();
 
@@ -34,9 +28,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
 
       ref.read(loginViewModelProvider.notifier).resetState();
+      ref.read(otpViewModelProvider.notifier).resetState();
     });
   }
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  // Email and password login
   void _login() {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -50,9 +53,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
+  // Send email OTP
+  Future<void> _sendOtp() async {
+    final email = _emailController.text.trim();
+
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+    if (!emailRegex.hasMatch(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid email address first.'),
+        ),
+      );
+      return;
+    }
+
+    await ref.read(otpViewModelProvider.notifier).sendOtp(email);
+  }
+
   @override
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginViewModelProvider);
+    final otpState = ref.watch(otpViewModelProvider);
+
+    // Navigate to OTP verification after Supabase sends the code.
+    ref.listen<OtpState>(otpViewModelProvider, (previous, next) {
+      if (next.isOtpSent && previous?.isOtpSent != true) {
+        context.push('/verify-otp', extra: _emailController.text.trim());
+      }
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -137,7 +166,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                   const SizedBox(height: 18),
 
-                  // Error Message
+                  // Login Error
                   if (loginState.errorMessage != null) ...[
                     Text(
                       loginState.errorMessage!,
@@ -147,7 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Success Message
+                  // Login Success
                   if (loginState.isSuccess) ...[
                     const Text(
                       'Login successful!',
@@ -157,7 +186,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Login Button
+                  // Email and Password Login
                   ElevatedButton(
                     onPressed: loginState.isLoading ? null : _login,
                     child: loginState.isLoading
@@ -174,6 +203,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                   const SizedBox(height: 16),
 
+                  // Email OTP Login
+                  OutlinedButton(
+                    onPressed: otpState.isSending ? null : _sendOtp,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: otpState.isSending
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text('Sign In with Email OTP'),
+                  ),
+
+                  // OTP Error
+                  if (otpState.errorMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      otpState.errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.error),
+                    ),
+                  ],
+
+                  const SizedBox(height: 16),
+
+                  // Google Login
                   OutlinedButton(
                     onPressed: loginState.isLoading
                         ? null
@@ -206,12 +268,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   // Signup Navigation
                   TextButton(
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignupScreen(),
-                        ),
-                      );
+                      context.push('/signup');
                     },
                     child: const Text("Don't have an account? Create Account"),
                   ),

@@ -6,6 +6,9 @@ import 'package:wristern_app/features/auth/views/login_screen.dart';
 import 'package:wristern_app/features/auth/views/signup_screen.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/app/startup/splash_screen.dart';
+import 'package:wristern_app/core/errors/error_handler.dart';
+import 'package:wristern_app/core/widgets/app_error.dart';
+import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -29,7 +32,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authViewModelProvider);
       final currentLocation = state.matchedLocation;
 
-      // Wait until the initial authentication check finishes.
+      // Handle authentication errors.
+      if (authState.hasError) {
+        return currentLocation == '/auth-error' ? null : '/auth-error';
+      }
+
+      // Wait for authentication initialization.
       if (authState.isLoading) {
         return currentLocation == '/loading' ? null : '/loading';
       }
@@ -38,14 +46,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isLoggedIn = session != null;
 
       final isAuthRoute =
-          currentLocation == '/login' || currentLocation == '/signup';
+          currentLocation == '/login' ||
+          currentLocation == '/signup' ||
+          currentLocation == '/verify-otp';
 
-      // Send logged-out users to login.
+      // Redirect logged-out users.
       if (!isLoggedIn && !isAuthRoute) {
         return '/login';
       }
 
-      // Send logged-in users to home.
+      // Redirect logged-in users.
       if (isLoggedIn && (isAuthRoute || currentLocation == '/loading')) {
         return '/home';
       }
@@ -58,6 +68,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/loading',
         builder: (context, state) => const SplashScreen(),
       ),
+      GoRoute(
+        path: '/auth-error',
+        builder: (context, state) {
+          final authState = ref.read(authViewModelProvider);
+
+          return AppError(
+            message: ErrorHandler.getMessage(authState.error!),
+            onRetry: () {
+              ref.invalidate(authViewModelProvider);
+            },
+          );
+        },
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/signup',
@@ -66,6 +89,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/home',
         builder: (context, state) => const UserHomeScreen(),
+      ),
+      GoRoute(
+        path: '/verify-otp',
+        builder: (context, state) {
+          final email = state.extra as String;
+
+          return OtpVerificationScreen(email: email);
+        },
       ),
     ],
   );
