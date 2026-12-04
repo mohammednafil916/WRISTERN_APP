@@ -10,6 +10,8 @@ import 'package:wristern_app/core/errors/error_handler.dart';
 import 'package:wristern_app/core/widgets/app_error.dart';
 import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
+import 'package:wristern_app/features/user/profile/models/profile_model.dart';
+import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -106,6 +108,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/edit-profile',
+        builder: (context, state) {
+          final profile = state.extra;
+
+          if (profile is! ProfileModel) {
+            return const ProfileScreen();
+          }
+
+          return EditProfileScreen(profile: profile);
+        },
       ),
     ],
   );

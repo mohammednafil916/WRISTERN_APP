@@ -6,6 +6,7 @@ import 'package:wristern_app/features/user/profile/widgets/profile_section.dart'
 import 'package:wristern_app/features/user/profile/widgets/profile_info_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_menu_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_logout_tile.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -126,7 +127,7 @@ class ProfileScreen extends ConsumerWidget {
                 // Account menu
                 ProfileSection(
                   title: 'My Account',
-                  children: const [
+                  children: [
                     ProfileMenuTile(
                       icon: Icons.shopping_bag_outlined,
                       title: 'My Orders',
@@ -138,6 +139,9 @@ class ProfileScreen extends ConsumerWidget {
                     ProfileMenuTile(
                       icon: Icons.edit_outlined,
                       title: 'Edit Profile',
+                      onTap: () {
+                        context.push('/edit-profile', extra: profile);
+                      },
                     ),
                     ProfileMenuTile(
                       icon: Icons.lock_outline,

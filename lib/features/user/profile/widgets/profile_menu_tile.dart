@@ -4,8 +4,14 @@ import 'package:wristern_app/core/constants/app_colors.dart';
 class ProfileMenuTile extends StatelessWidget {
   final IconData icon;
   final String title;
+  final VoidCallback? onTap;
 
-  const ProfileMenuTile({super.key, required this.icon, required this.title});
+  const ProfileMenuTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +23,7 @@ class ProfileMenuTile extends StatelessWidget {
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
       ),
       trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+      onTap: onTap,
     );
   }
 }
