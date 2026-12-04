@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
 import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
+import 'package:go_router/go_router.dart';
 
 class UserHomeScreen extends ConsumerWidget {
   const UserHomeScreen({super.key});
@@ -15,6 +16,13 @@ class UserHomeScreen extends ConsumerWidget {
         title: const Text(AppConstants.appName),
         backgroundColor: AppColors.surface,
         actions: [
+          IconButton(
+            tooltip: 'My Profile',
+            icon: const Icon(Icons.person_outline, color: AppColors.primary),
+            onPressed: () {
+              context.push('/profile');
+            },
+          ),
           IconButton(
             tooltip: 'Logout',
             icon: const Icon(Icons.logout, color: AppColors.primary),

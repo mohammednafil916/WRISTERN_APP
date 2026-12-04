@@ -9,6 +9,7 @@ import 'package:wristern_app/app/startup/splash_screen.dart';
 import 'package:wristern_app/core/errors/error_handler.dart';
 import 'package:wristern_app/core/widgets/app_error.dart';
 import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
+import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -93,10 +94,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/verify-otp',
         builder: (context, state) {
-          final email = state.extra as String;
+          final email = state.extra;
+
+          if (email is! String || email.isEmpty) {
+            return const LoginScreen();
+          }
 
           return OtpVerificationScreen(email: email);
         },
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
     ],
   );
