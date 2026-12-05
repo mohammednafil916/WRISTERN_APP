@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wristern_app/features/user/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/profile/repositories/profile_repository.dart';
+import 'package:image_picker/image_picker.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   return ProfileRepository();
@@ -24,6 +25,14 @@ class ProfileViewModel extends AsyncNotifier<ProfileModel?> {
 
       return _repository.getMyProfile();
     });
+  }
+
+  Future<void> uploadAvatar(XFile image) async {
+    await _repository.uploadAvatar(image);
+
+    final updatedProfile = await _repository.getMyProfile();
+
+    state = AsyncData(updatedProfile);
   }
 }
 

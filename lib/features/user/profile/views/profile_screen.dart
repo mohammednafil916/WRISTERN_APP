@@ -7,6 +7,7 @@ import 'package:wristern_app/features/user/profile/widgets/profile_info_tile.dar
 import 'package:wristern_app/features/user/profile/widgets/profile_menu_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_logout_tile.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wristern_app/features/user/profile/widgets/profile_avatar.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -52,21 +53,7 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(height: 15),
 
                 // Profile picture
-                CircleAvatar(
-                  radius: 55,
-                  backgroundColor: AppColors.surface,
-                  backgroundImage:
-                      profile.avatarUrl != null && profile.avatarUrl!.isNotEmpty
-                      ? NetworkImage(profile.avatarUrl!)
-                      : null,
-                  child: profile.avatarUrl == null || profile.avatarUrl!.isEmpty
-                      ? const Icon(
-                          Icons.person,
-                          size: 60,
-                          color: AppColors.primary,
-                        )
-                      : null,
-                ),
+                ProfileAvatar(avatarUrl: profile.avatarUrl),
 
                 const SizedBox(height: 18),
 
