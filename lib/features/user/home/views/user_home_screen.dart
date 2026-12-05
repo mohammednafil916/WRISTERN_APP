@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
 import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
-import 'package:go_router/go_router.dart';
 
 class UserHomeScreen extends ConsumerWidget {
   const UserHomeScreen({super.key});
@@ -42,13 +42,13 @@ class UserHomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: const Center(
+      body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.watch, size: 64, color: AppColors.primary),
-            SizedBox(height: 20),
-            Text(
+            const Icon(Icons.watch, size: 64, color: AppColors.primary),
+            const SizedBox(height: 20),
+            const Text(
               'Welcome to WRISTERN',
               style: TextStyle(
                 color: AppColors.primary,
@@ -56,8 +56,8 @@ class UserHomeScreen extends ConsumerWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 8),
-            Text(
+            const SizedBox(height: 8),
+            const Text(
               AppConstants.tagline,
               style: TextStyle(color: AppColors.textSecondary),
             ),
