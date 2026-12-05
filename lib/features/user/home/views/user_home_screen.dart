@@ -4,16 +4,12 @@ import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
 import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class UserHomeScreen extends ConsumerWidget {
   const UserHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    debugPrint(
-      'Current User ID: ${Supabase.instance.client.auth.currentUser?.id}',
-    );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
