@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
 import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
@@ -60,6 +61,24 @@ class UserHomeScreen extends ConsumerWidget {
             const Text(
               AppConstants.tagline,
               style: TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 30),
+
+            // Temporary catalog navigation button.
+            ElevatedButton.icon(
+              onPressed: () {
+                context.push('/catalog');
+              },
+              icon: const Icon(Icons.watch),
+              label: const Text('Explore Watches'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.background,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 14,
+                ),
+              ),
             ),
           ],
         ),

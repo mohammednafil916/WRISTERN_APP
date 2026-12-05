@@ -12,6 +12,7 @@ import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
+import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -120,6 +121,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
           return EditProfileScreen(profile: profile);
         },
+      ),
+
+      // User catalog route.
+      GoRoute(
+        path: '/catalog',
+        builder: (context, state) => const CatalogScreen(),
       ),
     ],
   );
