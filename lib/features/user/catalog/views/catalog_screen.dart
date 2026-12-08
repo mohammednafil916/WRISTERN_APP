@@ -3,7 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/product_viewmodel.dart';
+import 'package:wristern_app/features/user/catalog/viewmodels/category_viewmodel.dart';
+import 'package:wristern_app/features/brands/viewmodels/brand_viewmodel.dart';
 import 'package:wristern_app/features/user/catalog/widgets/product_card.dart';
+import 'package:wristern_app/features/user/catalog/widgets/catalog_search_field.dart';
+import 'package:wristern_app/features/user/catalog/widgets/catalog_filter_button.dart';
+import 'package:wristern_app/features/user/catalog/widgets/catalog_filter_sheet.dart';
 
 class CatalogScreen extends ConsumerStatefulWidget {
   const CatalogScreen({super.key});
@@ -14,6 +19,7 @@ class CatalogScreen extends ConsumerStatefulWidget {
 
 class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -21,6 +27,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     _scrollController.addListener(_onScroll);
   }
 
+  // Detect when the user reaches the bottom of the product grid.
   void _onScroll() {
     if (!_scrollController.hasClients) return;
 
@@ -30,10 +37,61 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     }
   }
 
+  // Search products when the user types.
+  void _onSearchChanged(String value) {
+    ref.read(productViewModelProvider.notifier).searchProducts(value);
+    setState(() {});
+  }
+
+  // Count the currently applied filters.
+  int _getActiveFilterCount() {
+    final filters = ref.read(productViewModelProvider.notifier).filters;
+
+    int count = 0;
+
+    if (filters.brandId != null) count++;
+    if (filters.categoryId != null) count++;
+    if (filters.minPrice != null) count++;
+    if (filters.maxPrice != null) count++;
+
+    return count;
+  }
+
+  // Open the filter bottom sheet.
+  void _openFilterSheet() {
+    // Refresh brands and categories whenever the sheet opens.
+    ref.invalidate(brandViewModelProvider);
+    ref.invalidate(categoryViewModelProvider);
+
+    final productViewModel = ref.read(productViewModelProvider.notifier);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      builder: (context) {
+        return CatalogFilterSheet(
+          initialFilters: productViewModel.filters,
+
+          // Apply the selected filters.
+          onApply: (filters) {
+            productViewModel.updateFilters(filters);
+          },
+
+          // Remove all selected filters.
+          onClear: () {
+            productViewModel.clearFilters();
+          },
+        );
+      },
+    );
+  }
+
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -55,52 +113,52 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         ),
         centerTitle: true,
       ),
-      body: productState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-        error: (error, stackTrace) {
-          debugPrint('PRODUCT LOAD ERROR: $error');
-          debugPrint('STACK TRACE: $stackTrace');
+      body: Column(
+        children: [
+          // Search field.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: CatalogSearchField(
+              controller: _searchController,
+              onChanged: _onSearchChanged,
+            ),
+          ),
 
-          return _buildErrorState(error);
-        },
-        data: (products) => _buildProductList(products),
+          // Filter button.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                CatalogFilterButton(
+                  onTap: _openFilterSheet,
+                  activeFilterCount: _getActiveFilterCount(),
+                ),
+              ],
+            ),
+          ),
+
+          // Product results section.
+          Expanded(
+            child: productState.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+              error: (error, stackTrace) => _buildErrorState(error),
+              data: (products) => _buildProductList(products),
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  // Display the product grid.
   Widget _buildProductList(List<ProductModel> products) {
     final viewModel = ref.read(productViewModelProvider.notifier);
 
-    if (products.isEmpty) {
-      return const Center(
-        child: Text(
-          'No products available.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
-        ),
-      );
-    }
-
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          child: TextField(
-            style: const TextStyle(color: AppColors.textPrimary),
-            decoration: InputDecoration(
-              hintText: 'Search watches...',
-              hintStyle: const TextStyle(color: AppColors.textSecondary),
-              prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-              filled: true,
-              fillColor: AppColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
@@ -124,28 +182,47 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
             ],
           ),
         ),
-        Expanded(
-          child: GridView.builder(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(12),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 16,
-              childAspectRatio: 0.62,
-            ),
-            itemCount: products.length + (viewModel.isLoadingMore ? 2 : 0),
-            itemBuilder: (context, index) {
-              if (index >= products.length) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                );
-              }
 
-              return ProductCard(product: products[index]);
-            },
+        // Display a message when no products match.
+        if (products.isEmpty)
+          Expanded(
+            child: Center(
+              child: Text(
+                _searchController.text.isEmpty
+                    ? 'No products available.'
+                    : 'No products found.',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          )
+        else
+          Expanded(
+            child: GridView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 16,
+                childAspectRatio: 0.62,
+              ),
+              itemCount: products.length + (viewModel.isLoadingMore ? 2 : 0),
+              itemBuilder: (context, index) {
+                if (index >= products.length) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+
+                return ProductCard(product: products[index]);
+              },
+            ),
           ),
-        ),
+
+        // Pagination error and retry option.
         if (viewModel.loadMoreError != null)
           Padding(
             padding: const EdgeInsets.all(12),
@@ -163,6 +240,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     );
   }
 
+  // Display the initial product loading error.
   Widget _buildErrorState(Object error) {
     return Center(
       child: SingleChildScrollView(

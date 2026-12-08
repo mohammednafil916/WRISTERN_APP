@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/repositories/product_repository.dart';
 
@@ -10,31 +11,103 @@ class ProductViewModel extends AsyncNotifier<List<ProductModel>> {
   bool _isLoadingMore = false;
   String? _loadMoreError;
 
+  String _searchQuery = '';
+
+  // Stores the currently selected catalog filters.
+  CatalogFilterModel _filters = const CatalogFilterModel();
+
+  // Prevents older requests from overwriting newer results.
+  int _requestId = 0;
+
   bool get hasMore => _hasMore;
   bool get isLoadingMore => _isLoadingMore;
   String? get loadMoreError => _loadMoreError;
+  CatalogFilterModel get filters => _filters;
 
   @override
   Future<List<ProductModel>> build() async {
     _productRepository = ProductRepository();
 
+    _requestId++;
+
     _currentPage = 1;
     _hasMore = true;
     _isLoadingMore = false;
     _loadMoreError = null;
+    _searchQuery = '';
+    _filters = const CatalogFilterModel();
 
-    final products = await _productRepository.getProducts(page: _currentPage);
+    final products = await _productRepository.getProducts(
+      page: _currentPage,
+      searchQuery: _searchQuery,
+      filters: _filters,
+    );
 
     _hasMore = products.length == ProductRepository.pageSize;
 
     return products;
   }
 
+  // Search products by name, brand, category or reference.
+  Future<void> searchProducts(String searchQuery) async {
+    final newSearchQuery = searchQuery.trim();
+
+    if (newSearchQuery == _searchQuery) return;
+
+    _searchQuery = newSearchQuery;
+
+    await _fetchFirstPage();
+  }
+
+  // Update the selected catalog filters.
+  Future<void> updateFilters(CatalogFilterModel newFilters) async {
+    _filters = newFilters;
+
+    await _fetchFirstPage();
+  }
+
+  // Remove all selected filters.
+  Future<void> clearFilters() async {
+    _filters = const CatalogFilterModel();
+
+    await _fetchFirstPage();
+  }
+
+  // Fetch products from the first page.
+  Future<void> _fetchFirstPage() async {
+    final requestId = ++_requestId;
+
+    _currentPage = 1;
+    _hasMore = true;
+    _isLoadingMore = false;
+    _loadMoreError = null;
+
+    state = const AsyncLoading<List<ProductModel>>();
+
+    try {
+      final products = await _productRepository.getProducts(
+        page: _currentPage,
+        searchQuery: _searchQuery,
+        filters: _filters,
+      );
+
+      // Ignore results from an older request.
+      if (requestId != _requestId) return;
+
+      _hasMore = products.length == ProductRepository.pageSize;
+
+      state = AsyncData(products);
+    } catch (error, stackTrace) {
+      if (requestId != _requestId) return;
+
+      state = AsyncError(error, stackTrace);
+    }
+  }
+
+  // Load the next page of products.
   Future<void> loadMoreProducts() async {
-    // Prevent duplicate requests.
     if (_isLoadingMore || !_hasMore) return;
 
-    // Get the currently loaded products.
     final currentProducts = state.asData?.value;
 
     if (currentProducts == null) return;
@@ -42,28 +115,36 @@ class ProductViewModel extends AsyncNotifier<List<ProductModel>> {
     _isLoadingMore = true;
     _loadMoreError = null;
 
+    final requestId = _requestId;
+
     try {
       final nextPage = _currentPage + 1;
 
-      // Fetch the next page from Supabase.
-      final newProducts = await _productRepository.getProducts(page: nextPage);
+      final newProducts = await _productRepository.getProducts(
+        page: nextPage,
+        searchQuery: _searchQuery,
+        filters: _filters,
+      );
+
+      // Ignore results if search or filters changed.
+      if (requestId != _requestId) return;
 
       _currentPage = nextPage;
 
-      // Check whether more products are available.
       if (newProducts.length < ProductRepository.pageSize) {
         _hasMore = false;
       }
 
-      // Combine existing products with newly fetched products.
       state = AsyncData([...currentProducts, ...newProducts]);
     } catch (error) {
-      _loadMoreError = error.toString();
+      if (requestId != _requestId) return;
 
-      // Preserve existing products if the request fails.
+      _loadMoreError = error.toString();
       state = AsyncData(currentProducts);
     } finally {
-      _isLoadingMore = false;
+      if (requestId == _requestId) {
+        _isLoadingMore = false;
+      }
     }
   }
 }

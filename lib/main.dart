@@ -5,5 +5,10 @@ import 'package:wristern_app/app/app.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const ProviderScope(child: WristernApp()));
+  runApp(
+    ProviderScope(
+      retry: (retryCount, error) => null,
+      child: const WristernApp(),
+    ),
+  );
 }

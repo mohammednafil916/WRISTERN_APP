@@ -1,24 +1,49 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 
 class ProductRepository {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  // Number of products to fetch in each request.
-  static const int pageSize = 10;
+  static const int pageSize = 12;
+  static const Duration requestTimeout = Duration(seconds: 15);
 
-  Future<List<ProductModel>> getProducts({required int page}) async {
-    // Calculate the starting and ending positions.
-    final from = (page - 1) * pageSize;
-    final to = from + pageSize - 1;
-
+  Future<List<ProductModel>> getProducts({
+    required int page,
+    String searchQuery = '',
+    CatalogFilterModel filters = const CatalogFilterModel(),
+  }) async {
     final response = await _supabase
-        .from('products')
-        .select('*, brands(name), categories(name)')
-        .order('created_at', ascending: false)
-        .range(from, to);
+        .rpc(
+          'search_products',
+          params: {
+            'search_query': searchQuery.trim(),
+            'page_number': page,
+            'page_size': pageSize,
+            'filter_brand_id': filters.brandId,
+            'filter_category_id': filters.categoryId,
+            'min_price': filters.minPrice,
+            'max_price': filters.maxPrice,
+            'sort_option': _getSortOptionValue(filters.sortOption),
+          },
+        )
+        .timeout(requestTimeout);
 
-    // Convert Supabase response into ProductModel objects.
-    return response.map((product) => ProductModel.fromMap(product)).toList();
+    return (response as List)
+        .map((product) => ProductModel.fromMap(product as Map<String, dynamic>))
+        .toList();
+  }
+
+  String _getSortOptionValue(ProductSortOption option) {
+    switch (option) {
+      case ProductSortOption.newest:
+        return 'newest';
+
+      case ProductSortOption.priceLowToHigh:
+        return 'price_low_to_high';
+
+      case ProductSortOption.priceHighToLow:
+        return 'price_high_to_low';
+    }
   }
 }
