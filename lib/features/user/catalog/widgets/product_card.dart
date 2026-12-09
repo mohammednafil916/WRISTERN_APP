@@ -89,7 +89,7 @@ class ProductCard extends StatelessWidget {
       width: double.infinity,
       color: AppColors.background,
       child: const Center(
-        child: Icon(Icons.watch, size: 45, color: AppColors.secondary),
+        child: Icon(Icons.image, size: 45, color: AppColors.secondary),
       ),
     );
   }
