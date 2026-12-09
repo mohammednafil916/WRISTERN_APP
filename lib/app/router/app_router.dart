@@ -4,15 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:wristern_app/features/auth/views/login_screen.dart';
 import 'package:wristern_app/features/auth/views/signup_screen.dart';
-import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
+import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 import 'package:wristern_app/app/startup/splash_screen.dart';
 import 'package:wristern_app/core/errors/error_handler.dart';
 import 'package:wristern_app/core/widgets/app_error.dart';
-import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
+import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
-import 'package:wristern_app/features/user/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
+import 'package:wristern_app/features/user/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
+import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
+import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -32,6 +34,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/loading',
     refreshListenable: authRefreshNotifier,
 
+    // Authentication redirect logic.
     redirect: (context, state) {
       final authState = ref.read(authViewModelProvider);
       final currentLocation = state.matchedLocation;
@@ -68,10 +71,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
 
     routes: [
+      // Splash screen.
       GoRoute(
         path: '/loading',
         builder: (context, state) => const SplashScreen(),
       ),
+
+      // Authentication error screen.
       GoRoute(
         path: '/auth-error',
         builder: (context, state) {
@@ -85,15 +91,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+
+      // Login.
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+
+      // Signup.
       GoRoute(
         path: '/signup',
         builder: (context, state) => const SignupScreen(),
       ),
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const UserHomeScreen(),
-      ),
+
+      // OTP verification.
       GoRoute(
         path: '/verify-otp',
         builder: (context, state) {
@@ -106,10 +114,56 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return OtpVerificationScreen(email: email);
         },
       ),
-      GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+
+      // Shared user navigation shell.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return UserNavigationShell(navigationShell: navigationShell);
+        },
+        branches: [
+          // Home tab.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const UserHomeScreen(),
+              ),
+            ],
+          ),
+
+          // Products tab.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/catalog',
+                builder: (context, state) => const CatalogScreen(),
+              ),
+            ],
+          ),
+
+          // Orders tab.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/orders',
+                builder: (context, state) => const OrdersScreen(),
+              ),
+            ],
+          ),
+
+          // Profile tab.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
+
+      // Edit profile.
       GoRoute(
         path: '/edit-profile',
         builder: (context, state) {
@@ -121,12 +175,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
           return EditProfileScreen(profile: profile);
         },
-      ),
-
-      // User catalog route.
-      GoRoute(
-        path: '/catalog',
-        builder: (context, state) => const CatalogScreen(),
       ),
     ],
   );
