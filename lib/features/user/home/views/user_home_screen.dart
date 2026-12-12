@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
-import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
+import 'package:wristern_app/features/user/home/widgets/home_banner.dart';
+import 'package:wristern_app/features/user/home/widgets/home_brands_section.dart';
+import 'package:wristern_app/features/user/home/widgets/home_categories_section.dart';
+import 'package:wristern_app/features/user/home/widgets/home_top_picks_section.dart';
+import 'package:wristern_app/features/user/home/widgets/home_new_arrivals_section.dart';
 
 class UserHomeScreen extends ConsumerWidget {
   const UserHomeScreen({super.key});
@@ -17,68 +21,59 @@ class UserHomeScreen extends ConsumerWidget {
         backgroundColor: AppColors.surface,
         actions: [
           IconButton(
-            tooltip: 'My Profile',
-            icon: const Icon(Icons.person_outline, color: AppColors.primary),
+            tooltip: 'Cart',
+            icon: const Icon(
+              Icons.shopping_bag_outlined,
+              color: AppColors.primary,
+            ),
             onPressed: () {
-              context.push('/profile');
-            },
-          ),
-          IconButton(
-            tooltip: 'Logout',
-            icon: const Icon(Icons.logout, color: AppColors.primary),
-            onPressed: () async {
-              try {
-                await ref.read(authViewModelProvider.notifier).signOut();
-              } catch (error) {
-                if (!context.mounted) return;
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Logout failed. Please try again.'),
-                  ),
-                );
-              }
+              // Cart navigation will be connected later.
             },
           ),
         ],
       ),
-      body: Center(
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.watch, size: 64, color: AppColors.primary),
-            const SizedBox(height: 20),
-            const Text(
-              'Welcome to WRISTERN',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              AppConstants.tagline,
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 16),
 
-            // Temporary catalog navigation button.
-            ElevatedButton.icon(
-              onPressed: () {
-                context.push('/catalog');
+            // Hero banner
+            HomeBanner(
+              onShopNow: () {
+                context.go('/catalog');
               },
-              icon: const Icon(Icons.watch),
-              label: const Text('Explore Watches'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 14,
-                ),
-              ),
             ),
+
+            // Shop by brand
+            HomeBrandsSection(
+              onBrandTap: (brandId, brandName) {
+                context.go('/catalog');
+              },
+            ),
+
+            // Shop by category
+            HomeCategoriesSection(
+              onCategoryTap: (categoryId, categoryName) {
+                context.go('/catalog');
+              },
+            ),
+
+            // Top picks
+            HomeTopPicksSection(
+              onSeeAll: () {
+                context.go('/catalog');
+              },
+            ),
+
+            // New arrivals
+            HomeNewArrivalsSection(
+              onSeeAll: () {
+                context.go('/catalog');
+              },
+            ),
+
+            const SizedBox(height: 30),
           ],
         ),
       ),
