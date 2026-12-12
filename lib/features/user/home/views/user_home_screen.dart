@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
+import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/home/widgets/home_banner.dart';
 import 'package:wristern_app/features/user/home/widgets/home_brands_section.dart';
 import 'package:wristern_app/features/user/home/widgets/home_categories_section.dart';
@@ -38,35 +39,41 @@ class UserHomeScreen extends ConsumerWidget {
           children: [
             const SizedBox(height: 16),
 
-            // Hero banner
+            // Hero banner.
             HomeBanner(
               onShopNow: () {
                 context.go('/catalog');
               },
             ),
 
-            // Shop by brand
+            // Shop by brand.
             HomeBrandsSection(
               onBrandTap: (brandId, brandName) {
-                context.go('/catalog');
+                context.go(
+                  '/catalog',
+                  extra: CatalogFilterModel(brandIds: [brandId]),
+                );
               },
             ),
 
-            // Shop by category
+            // Shop by category.
             HomeCategoriesSection(
               onCategoryTap: (categoryId, categoryName) {
-                context.go('/catalog');
+                context.go(
+                  '/catalog',
+                  extra: CatalogFilterModel(categoryIds: [categoryId]),
+                );
               },
             ),
 
-            // Top picks
+            // Top picks.
             HomeTopPicksSection(
               onSeeAll: () {
                 context.go('/catalog');
               },
             ),
 
-            // New arrivals
+            // New arrivals.
             HomeNewArrivalsSection(
               onSeeAll: () {
                 context.go('/catalog');

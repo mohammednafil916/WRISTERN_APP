@@ -13,6 +13,7 @@ import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
 import 'package:wristern_app/features/user/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
+import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 
@@ -136,7 +137,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/catalog',
-                builder: (context, state) => const CatalogScreen(),
+                builder: (context, state) {
+                  final filters = state.extra;
+
+                  return CatalogScreen(
+                    initialFilters: filters is CatalogFilterModel
+                        ? filters
+                        : null,
+                  );
+                },
               ),
             ],
           ),

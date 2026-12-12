@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
+import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/product_viewmodel.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/category_viewmodel.dart';
@@ -11,7 +12,9 @@ import 'package:wristern_app/features/user/catalog/widgets/catalog_filter_button
 import 'package:wristern_app/features/user/catalog/widgets/catalog_filter_sheet.dart';
 
 class CatalogScreen extends ConsumerStatefulWidget {
-  const CatalogScreen({super.key});
+  final CatalogFilterModel? initialFilters;
+
+  const CatalogScreen({super.key, this.initialFilters});
 
   @override
   ConsumerState<CatalogScreen> createState() => _CatalogScreenState();
@@ -21,10 +24,56 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
 
+  CatalogFilterModel? _lastAppliedFilters;
+
   @override
   void initState() {
     super.initState();
+
     _scrollController.addListener(_onScroll);
+
+    // Apply filters received from the Home screen.
+    _lastAppliedFilters = widget.initialFilters;
+
+    if (widget.initialFilters != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        ref
+            .read(productViewModelProvider.notifier)
+            .updateFilters(widget.initialFilters!);
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant CatalogScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final newFilters = widget.initialFilters;
+
+    if (newFilters != null &&
+        !_areFiltersEqual(_lastAppliedFilters, newFilters)) {
+      _lastAppliedFilters = newFilters;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        ref.read(productViewModelProvider.notifier).updateFilters(newFilters);
+      });
+    }
+  }
+
+  // Check whether two filter objects contain the same values.
+  bool _areFiltersEqual(CatalogFilterModel? first, CatalogFilterModel second) {
+    if (first == null) return false;
+    return first.brandIds.length == second.brandIds.length &&
+        first.brandIds.toSet().containsAll(second.brandIds) &&
+        first.categoryIds.length == second.categoryIds.length &&
+        first.categoryIds.toSet().containsAll(second.categoryIds) &&
+        first.minPrice == second.minPrice &&
+        first.maxPrice == second.maxPrice &&
+        first.sortOption == second.sortOption;
   }
 
   // Detect when the user reaches the bottom of the product grid.
@@ -49,8 +98,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
     int count = 0;
 
-    if (filters.brandId != null) count++;
-    if (filters.categoryId != null) count++;
+    if (filters.brandIds.isNotEmpty) count++;
+    if (filters.categoryIds.isNotEmpty) count++;
     if (filters.minPrice != null) count++;
     if (filters.maxPrice != null) count++;
 
@@ -59,7 +108,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
   // Open the filter bottom sheet.
   void _openFilterSheet() {
-    // Refresh brands and categories whenever the sheet opens.
     ref.invalidate(brandViewModelProvider);
     ref.invalidate(categoryViewModelProvider);
 
@@ -72,13 +120,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       builder: (context) {
         return CatalogFilterSheet(
           initialFilters: productViewModel.filters,
-
-          // Apply the selected filters.
           onApply: (filters) {
             productViewModel.updateFilters(filters);
           },
-
-          // Remove all selected filters.
           onClear: () {
             productViewModel.clearFilters();
           },
