@@ -36,6 +36,9 @@ class ProductModel {
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
+    final brand = map['brands'];
+    final category = map['categories'];
+
     return ProductModel(
       id: map['id'],
       brandId: map['brand_id'],
@@ -53,8 +56,11 @@ class ProductModel {
           .toList(),
       createdAt: DateTime.parse(map['created_at']),
       updatedAt: DateTime.parse(map['updated_at']),
-      brandName: map['brand_name'],
-      categoryName: map['category_name'],
+      brandName:
+          map['brand_name'] ?? (brand is Map ? brand['name'] as String? : null),
+      categoryName:
+          map['category_name'] ??
+          (category is Map ? category['name'] as String? : null),
     );
   }
 }

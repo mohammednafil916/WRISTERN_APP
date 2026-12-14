@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/core/constants/app_constants.dart';
+import 'package:wristern_app/features/user/cart/widgets/cart_icon_button.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/home/widgets/home_banner.dart';
 import 'package:wristern_app/features/user/home/widgets/home_brands_section.dart';
@@ -20,18 +21,7 @@ class UserHomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text(AppConstants.appName),
         backgroundColor: AppColors.surface,
-        actions: [
-          IconButton(
-            tooltip: 'Cart',
-            icon: const Icon(
-              Icons.shopping_bag_outlined,
-              color: AppColors.primary,
-            ),
-            onPressed: () {
-              context.push('/cart');
-            },
-          ),
-        ],
+        actions: const [CartIconButton()],
       ),
       body: SingleChildScrollView(
         child: Column(

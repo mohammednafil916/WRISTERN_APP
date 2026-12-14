@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/cart/viewmodels/cart_viewmodel.dart';
+import 'package:wristern_app/features/user/cart/widgets/cart_icon_button.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   final ProductModel product;
@@ -61,14 +62,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           'Product Details',
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              context.push('/cart');
-            },
-            icon: const Icon(Icons.shopping_bag_outlined),
-          ),
-        ],
+        actions: const [CartIconButton()],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

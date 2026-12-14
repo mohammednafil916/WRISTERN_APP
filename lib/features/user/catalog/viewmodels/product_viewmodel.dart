@@ -48,6 +48,11 @@ class ProductViewModel extends AsyncNotifier<List<ProductModel>> {
     return products;
   }
 
+  // Fetch complete product details using its ID.
+  Future<ProductModel> getProductById(String productId) {
+    return _productRepository.getProductById(productId);
+  }
+
   // Search products by name, brand, category or reference.
   Future<void> searchProducts(String searchQuery) async {
     final newSearchQuery = searchQuery.trim();

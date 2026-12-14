@@ -34,6 +34,18 @@ class ProductRepository {
         .toList();
   }
 
+  // Fetch one product using its ID.
+  Future<ProductModel> getProductById(String productId) async {
+    final response = await _supabase
+        .from('products')
+        .select('*, brands(name), categories(name)')
+        .eq('id', productId)
+        .single()
+        .timeout(requestTimeout);
+
+    return ProductModel.fromMap(response);
+  }
+
   String _getSortOptionValue(ProductSortOption option) {
     switch (option) {
       case ProductSortOption.newest:
