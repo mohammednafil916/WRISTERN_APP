@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/profile/viewmodels/profile_viewmodel.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_section.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_info_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_menu_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_logout_tile.dart';
-import 'package:go_router/go_router.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_avatar.dart';
+import 'package:wristern_app/features/user/addresses/views/addresses_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -52,12 +53,10 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 const SizedBox(height: 15),
 
-                // Profile picture
                 ProfileAvatar(avatarUrl: profile.avatarUrl),
 
                 const SizedBox(height: 18),
 
-                // Name
                 Text(
                   profile.fullName ?? 'Your Name',
                   textAlign: TextAlign.center,
@@ -70,7 +69,6 @@ class ProfileScreen extends ConsumerWidget {
 
                 const SizedBox(height: 7),
 
-                // Email
                 Text(
                   profile.email ?? 'No email available',
                   textAlign: TextAlign.center,
@@ -82,7 +80,6 @@ class ProfileScreen extends ConsumerWidget {
 
                 const SizedBox(height: 30),
 
-                // Personal information
                 ProfileSection(
                   title: 'Personal Information',
                   children: [
@@ -111,7 +108,6 @@ class ProfileScreen extends ConsumerWidget {
 
                 const SizedBox(height: 24),
 
-                // Account menu
                 ProfileSection(
                   title: 'My Account',
                   children: [
@@ -122,6 +118,14 @@ class ProfileScreen extends ConsumerWidget {
                     ProfileMenuTile(
                       icon: Icons.location_on_outlined,
                       title: 'My Addresses',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AddressesScreen(),
+                          ),
+                        );
+                      },
                     ),
                     ProfileMenuTile(
                       icon: Icons.edit_outlined,
@@ -139,7 +143,6 @@ class ProfileScreen extends ConsumerWidget {
 
                 const SizedBox(height: 25),
 
-                // Logout
                 const ProfileLogoutTile(),
               ],
             ),
