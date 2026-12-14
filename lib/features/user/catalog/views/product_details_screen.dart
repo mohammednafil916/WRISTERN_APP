@@ -1,20 +1,54 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/user/cart/viewmodels/cart_viewmodel.dart';
 
-class ProductDetailsScreen extends StatefulWidget {
+class ProductDetailsScreen extends ConsumerStatefulWidget {
   final ProductModel product;
 
   const ProductDetailsScreen({super.key, required this.product});
 
   @override
-  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+  ConsumerState<ProductDetailsScreen> createState() =>
+      _ProductDetailsScreenState();
 }
 
-class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   int _currentImageIndex = 0;
 
   ProductModel get product => widget.product;
+
+  Future<void> _addToCart() async {
+    try {
+      await ref.read(cartViewModelProvider.notifier).addToCart(product);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Product added to cart successfully!'),
+          backgroundColor: AppColors.success,
+          action: SnackBarAction(
+            label: 'View Cart',
+            textColor: AppColors.background,
+            onPressed: () {
+              context.push('/cart');
+            },
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      final message = error.toString().replaceFirst('Exception: ', '');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +64,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              // Cart functionality will be added later.
+              context.push('/cart');
             },
             icon: const Icon(Icons.shopping_bag_outlined),
           ),
@@ -112,9 +146,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      // Cart functionality will be added later.
-                    },
+                    onPressed: _addToCart,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),

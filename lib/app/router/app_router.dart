@@ -19,6 +19,7 @@ import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
+import 'package:wristern_app/features/user/cart/views/cart_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -180,6 +181,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/favorites',
         builder: (context, state) => const FavoritesScreen(),
       ),
+
+      // Cart screen.
+      GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
 
       // Product Details screen.
       GoRoute(

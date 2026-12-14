@@ -28,7 +28,7 @@ class UserHomeScreen extends ConsumerWidget {
               color: AppColors.primary,
             ),
             onPressed: () {
-              // Cart navigation will be connected later.
+              context.push('/cart');
             },
           ),
         ],
