@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
-import 'package:wristern_app/features/user/catalog/widgets/product_card.dart';
 import 'package:wristern_app/features/user/favorites/viewmodels/favorite_viewmodel.dart';
+import 'package:wristern_app/features/user/favorites/widgets/favorite_product_card.dart';
 
 class FavoritesScreen extends ConsumerWidget {
   const FavoritesScreen({super.key});
@@ -14,42 +14,38 @@ class FavoritesScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        title: const Text('My Favorites'),
         backgroundColor: AppColors.background,
-        title: const Text(
-          'My Favorites',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        foregroundColor: AppColors.textPrimary,
       ),
       body: favoritesState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-        error: (error, stackTrace) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, color: AppColors.error, size: 40),
-              const SizedBox(height: 10),
-              const Text(
-                'Unable to load favorites.',
-                style: TextStyle(color: AppColors.textPrimary),
-              ),
-              const SizedBox(height: 10),
-              TextButton(
-                onPressed: () {
-                  ref
-                      .read(favoriteViewModelProvider.notifier)
-                      .refreshFavorites();
-                },
-                child: const Text('Try Again'),
-              ),
-            ],
-          ),
-        ),
+        loading: () {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
+        },
+        error: (error, stackTrace) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Unable to load favorites.',
+                  style: TextStyle(color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () {
+                    ref
+                        .read(favoriteViewModelProvider.notifier)
+                        .refreshFavorites();
+                  },
+                  child: const Text('Try Again'),
+                ),
+              ],
+            ),
+          );
+        },
         data: (favorites) {
           if (favorites.isEmpty) {
             return const Center(
@@ -58,19 +54,19 @@ class FavoritesScreen extends ConsumerWidget {
                 children: [
                   Icon(
                     Icons.favorite_border,
+                    size: 60,
                     color: AppColors.secondary,
-                    size: 65,
                   ),
-                  SizedBox(height: 14),
+                  SizedBox(height: 16),
                   Text(
-                    'No favorites yet',
+                    'No Favorites Yet',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  SizedBox(height: 8),
                   Text(
                     'Your favorite watches will appear here.',
                     style: TextStyle(color: AppColors.textSecondary),
@@ -87,18 +83,15 @@ class FavoritesScreen extends ConsumerWidget {
                   .read(favoriteViewModelProvider.notifier)
                   .refreshFavorites();
             },
-            child: GridView.builder(
+            child: ListView.builder(
               padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
               itemCount: favorites.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.65,
-              ),
               itemBuilder: (context, index) {
-                return ProductCard(product: favorites[index]);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: FavoriteProductCard(product: favorites[index]),
+                );
               },
             ),
           );

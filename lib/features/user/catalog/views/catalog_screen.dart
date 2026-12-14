@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
@@ -67,6 +68,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   // Check whether two filter objects contain the same values.
   bool _areFiltersEqual(CatalogFilterModel? first, CatalogFilterModel second) {
     if (first == null) return false;
+
     return first.brandIds.length == second.brandIds.length &&
         first.brandIds.toSet().containsAll(second.brandIds) &&
         first.categoryIds.length == second.categoryIds.length &&
@@ -156,6 +158,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () {
+              context.push('/favorites');
+            },
+            icon: const Icon(Icons.favorite_border, color: AppColors.primary),
+            tooltip: 'My Favorites',
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Column(
         children: [

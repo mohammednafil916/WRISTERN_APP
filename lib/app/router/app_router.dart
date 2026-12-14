@@ -16,6 +16,7 @@ import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
+import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -170,6 +171,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+
+      // Favorites screen (outside the bottom navigation shell).
+      GoRoute(
+        path: '/favorites',
+        builder: (context, state) => const FavoritesScreen(),
       ),
 
       // Edit profile.
