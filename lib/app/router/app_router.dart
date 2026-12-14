@@ -13,7 +13,9 @@ import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
 import 'package:wristern_app/features/user/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
+import 'package:wristern_app/features/user/catalog/views/product_details_screen.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
+import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
@@ -173,10 +175,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Favorites screen (outside the bottom navigation shell).
+      // Favorites screen.
       GoRoute(
         path: '/favorites',
         builder: (context, state) => const FavoritesScreen(),
+      ),
+
+      // Product Details screen.
+      GoRoute(
+        path: '/product-details',
+        builder: (context, state) {
+          final product = state.extra;
+
+          if (product is! ProductModel) {
+            return const CatalogScreen();
+          }
+
+          return ProductDetailsScreen(product: product);
+        },
       ),
 
       // Edit profile.
