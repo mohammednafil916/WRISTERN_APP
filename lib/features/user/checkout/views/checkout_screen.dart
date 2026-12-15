@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/addresses/viewmodels/address_viewmodel.dart';
 import 'package:wristern_app/features/user/cart/viewmodels/cart_viewmodel.dart';
+import 'package:wristern_app/features/user/checkout/viewmodels/checkout_viewmodel.dart';
 import 'package:wristern_app/features/user/checkout/widgets/checkout_address_section.dart';
 import 'package:wristern_app/features/user/checkout/widgets/checkout_order_summary.dart';
 import 'package:wristern_app/features/user/checkout/widgets/checkout_payment_section.dart';
@@ -17,6 +18,89 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   String? _selectedAddressId;
+  bool _isPlacingOrder = false;
+
+  Future<void> _placeOrder() async {
+    if (_isPlacingOrder) return;
+
+    final selectedAddressId = _selectedAddressId;
+    final cartItems = ref.read(cartViewModelProvider);
+
+    if (selectedAddressId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please add and select a delivery address.'),
+        ),
+      );
+      return;
+    }
+
+    if (cartItems.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
+      return;
+    }
+
+    setState(() {
+      _isPlacingOrder = true;
+    });
+
+    try {
+      final orderId = await ref
+          .read(checkoutViewModelProvider.notifier)
+          .placeCodOrder(addressId: selectedAddressId, items: cartItems);
+
+      // Clear the cart only after successful order creation.
+      await ref.read(cartViewModelProvider.notifier).clearCart();
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: const Text(
+              'Order Placed Successfully!',
+              style: TextStyle(color: AppColors.primary),
+            ),
+            content: Text(
+              'Your COD order has been placed.\n\nOrder ID:\n$orderId',
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  context.go('/home');
+                },
+                child: const Text(
+                  'Continue Shopping',
+                  style: TextStyle(color: AppColors.primary),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Unable to place order: $error'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPlacingOrder = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +140,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
               ),
               data: (addresses) {
-                // Automatically select the default address.
                 if (_selectedAddressId == null && addresses.isNotEmpty) {
                   final defaultAddress = addresses.firstWhere(
                     (address) => address.isDefault,
@@ -66,7 +149,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   _selectedAddressId = defaultAddress.id;
                 }
 
-                // Clear selection if the selected address no longer exists.
                 if (_selectedAddressId != null &&
                     !addresses.any(
                       (address) => address.id == _selectedAddressId,
@@ -93,14 +175,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 });
                               },
                               onAddAddress: () async {
-                                // Open the address form directly.
                                 final wasAdded = await context.push<bool>(
                                   '/address-form',
                                 );
 
                                 if (!context.mounted) return;
 
-                                // Refresh addresses after a successful save.
                                 if (wasAdded == true) {
                                   await ref
                                       .read(addressViewModelProvider.notifier)
@@ -114,7 +194,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                           .value ??
                                       [];
 
-                                  // Automatically select the newest address.
                                   if (updatedAddresses.isNotEmpty) {
                                     final newestAddress = updatedAddresses
                                         .reduce((current, next) {
@@ -188,27 +267,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     CheckoutOrderSummary(
                       totalItems: cartViewModel.totalItems,
                       subtotal: cartViewModel.totalPrice,
-                      onPlaceOrder: () {
-                        if (_selectedAddressId == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Please add and select a delivery address.',
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-
-                        // Order placement will be connected next.
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Order placement will be available soon.',
-                            ),
-                          ),
-                        );
-                      },
+                      isLoading: _isPlacingOrder,
+                      onPlaceOrder: _placeOrder,
                     ),
                   ],
                 );
