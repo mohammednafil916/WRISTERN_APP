@@ -81,7 +81,7 @@ class CartScreen extends ConsumerWidget {
                   totalItems: cartViewModel.totalItems,
                   totalPrice: cartViewModel.totalPrice,
                   onCheckout: () {
-                    // Checkout functionality will be added later.
+                    context.push('/checkout');
                   },
                 ),
               ],

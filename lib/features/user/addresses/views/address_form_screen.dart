@@ -146,12 +146,11 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     return null;
   }
 
-  // Save address with independent Full Name and Phone validation.
+  // Save address.
   Future<void> _saveAddress() async {
     final fullName = _fullNameController.text.trim();
     final phone = _phoneController.text.trim();
 
-    // Validate Full Name and Phone Number independently.
     final fullNameError = _validateName(fullName, 'your full name');
     final phoneError = _validatePhone(phone);
 
@@ -160,12 +159,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       _phoneError = phoneError;
     });
 
-    // Stop saving if either field is invalid.
     if (fullNameError != null || phoneError != null) {
       return;
     }
 
-    // Validate all remaining form fields.
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -230,7 +227,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         ),
       );
 
-      Navigator.pop(context);
+      // Return true when a new address was added.
+      // Return false when an existing address was edited.
+      Navigator.pop(context, !_isEditing);
     } catch (error) {
       if (!mounted) return;
 
@@ -315,7 +314,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Full Name
+            // Full Name.
             _buildTextField(
               label: 'Full Name',
               controller: _fullNameController,
@@ -331,7 +330,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               },
             ),
 
-            // Mobile Number
+            // Mobile Number.
             _buildTextField(
               label: 'Phone Number',
               controller: _phoneController,
@@ -349,42 +348,42 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               },
             ),
 
-            // Address Line 1
+            // Address Line 1.
             _buildTextField(
               label: 'Address Line 1',
               controller: _addressLine1Controller,
               validator: _validateAddress,
             ),
 
-            // Address Line 2
+            // Address Line 2.
             _buildTextField(
               label: 'Address Line 2 (Optional)',
               controller: _addressLine2Controller,
               required: false,
             ),
 
-            // Landmark
+            // Landmark.
             _buildTextField(
               label: 'Landmark (Optional)',
               controller: _landmarkController,
               required: false,
             ),
 
-            // City
+            // City.
             _buildTextField(
               label: 'City',
               controller: _cityController,
               validator: (value) => _validateName(value, 'your city'),
             ),
 
-            // State
+            // State.
             _buildTextField(
               label: 'State',
               controller: _stateController,
               validator: (value) => _validateName(value, 'your state'),
             ),
 
-            // Postal Code
+            // Postal Code.
             _buildTextField(
               label: 'Postal Code',
               controller: _postalCodeController,
@@ -396,7 +395,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               validator: _validatePostalCode,
             ),
 
-            // Country
+            // Country.
             _buildTextField(
               label: 'Country',
               controller: _countryController,

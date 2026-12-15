@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wristern_app/app/startup/splash_screen.dart';
+import 'package:wristern_app/core/errors/error_handler.dart';
+import 'package:wristern_app/core/widgets/app_error.dart';
 import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:wristern_app/features/auth/views/login_screen.dart';
 import 'package:wristern_app/features/auth/views/signup_screen.dart';
 import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
-import 'package:wristern_app/app/startup/splash_screen.dart';
-import 'package:wristern_app/core/errors/error_handler.dart';
-import 'package:wristern_app/core/widgets/app_error.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
@@ -20,6 +20,10 @@ import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
 import 'package:wristern_app/features/user/cart/views/cart_screen.dart';
+import 'package:wristern_app/features/user/addresses/views/addresses_screen.dart';
+import 'package:wristern_app/features/user/addresses/views/address_form_screen.dart';
+import 'package:wristern_app/features/user/checkout/views/checkout_screen.dart';
+import 'package:wristern_app/features/user/addresses/models/address_model.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -44,12 +48,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authViewModelProvider);
       final currentLocation = state.matchedLocation;
 
-      // Handle authentication errors.
       if (authState.hasError) {
         return currentLocation == '/auth-error' ? null : '/auth-error';
       }
 
-      // Wait for authentication initialization.
       if (authState.isLoading) {
         return currentLocation == '/loading' ? null : '/loading';
       }
@@ -62,12 +64,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           currentLocation == '/signup' ||
           currentLocation == '/verify-otp';
 
-      // Redirect logged-out users.
       if (!isLoggedIn && !isAuthRoute) {
         return '/login';
       }
 
-      // Redirect logged-in users.
       if (isLoggedIn && (isAuthRoute || currentLocation == '/loading')) {
         return '/home';
       }
@@ -120,7 +120,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Shared user navigation shell.
+      // Main user navigation.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return UserNavigationShell(navigationShell: navigationShell);
@@ -176,16 +176,42 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Favorites screen.
+      // Favorites.
       GoRoute(
         path: '/favorites',
         builder: (context, state) => const FavoritesScreen(),
       ),
 
-      // Cart screen.
+      // Cart.
       GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
 
-      // Product Details screen.
+      // Checkout.
+      GoRoute(
+        path: '/checkout',
+        builder: (context, state) => const CheckoutScreen(),
+      ),
+
+      // Saved addresses.
+      GoRoute(
+        path: '/addresses',
+        builder: (context, state) => const AddressesScreen(),
+      ),
+
+      // Address form (add new address or edit an existing one).
+      GoRoute(
+        path: '/address-form',
+        builder: (context, state) {
+          final address = state.extra;
+
+          if (address is AddressModel) {
+            return AddressFormScreen(address: address);
+          }
+
+          return const AddressFormScreen();
+        },
+      ),
+
+      // Product Details.
       GoRoute(
         path: '/product-details',
         builder: (context, state) {
@@ -199,7 +225,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Edit profile.
+      // Edit Profile.
       GoRoute(
         path: '/edit-profile',
         builder: (context, state) {
