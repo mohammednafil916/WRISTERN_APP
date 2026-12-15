@@ -114,6 +114,9 @@ class ProfileScreen extends ConsumerWidget {
                     ProfileMenuTile(
                       icon: Icons.shopping_bag_outlined,
                       title: 'My Orders',
+                      onTap: () {
+                        context.push('/orders');
+                      },
                     ),
                     ProfileMenuTile(
                       icon: Icons.location_on_outlined,
