@@ -21,32 +21,57 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 
   ProductModel get product => widget.product;
 
+  // Add product to cart.
   Future<void> _addToCart() async {
     try {
       await ref.read(cartViewModelProvider.notifier).addToCart(product);
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      final messenger = ScaffoldMessenger.of(context);
+
+      messenger.clearSnackBars();
+
+      messenger.showSnackBar(
         SnackBar(
-          content: const Text('Product added to cart successfully!'),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.success,
-          action: SnackBarAction(
-            label: 'View Cart',
-            textColor: AppColors.background,
-            onPressed: () {
-              context.push('/cart');
-            },
+          content: Row(
+            children: [
+              const Expanded(
+                child: Text('Product added to cart successfully!'),
+              ),
+              TextButton(
+                onPressed: () {
+                  messenger.hideCurrentSnackBar();
+                  context.push('/cart');
+                },
+                child: const Text(
+                  'View Cart',
+                  style: TextStyle(color: AppColors.background),
+                ),
+              ),
+            ],
           ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
 
+      final messenger = ScaffoldMessenger.of(context);
+
+      messenger.clearSnackBars();
+
       final message = error.toString().replaceFirst('Exception: ', '');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppColors.error,
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
   }
