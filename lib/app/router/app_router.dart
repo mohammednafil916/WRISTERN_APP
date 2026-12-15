@@ -17,6 +17,8 @@ import 'package:wristern_app/features/user/catalog/views/product_details_screen.
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
+import 'package:wristern_app/features/user/orders/views/order_details_screen.dart';
+import 'package:wristern_app/features/user/orders/models/order_model.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
 import 'package:wristern_app/features/user/cart/views/cart_screen.dart';
@@ -176,6 +178,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
+      // Order Details.
+      GoRoute(
+        path: '/order-details',
+        builder: (context, state) {
+          final order = state.extra;
+
+          if (order is! OrderModel) {
+            return const OrdersScreen();
+          }
+
+          return OrderDetailsScreen(order: order);
+        },
+      ),
+
       // Favorites.
       GoRoute(
         path: '/favorites',
@@ -197,7 +213,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AddressesScreen(),
       ),
 
-      // Address form (add new address or edit an existing one).
+      // Address form.
       GoRoute(
         path: '/address-form',
         builder: (context, state) {

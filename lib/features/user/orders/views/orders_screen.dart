@@ -47,11 +47,12 @@ class OrdersScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Text(
                     'Unable to load orders: $error',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -91,11 +92,12 @@ class OrdersScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+
                 ...orders.map(
                   (order) => OrderCard(
                     order: order,
                     onTap: () {
-                      // Order details navigation will be added next.
+                      context.push('/order-details', extra: order);
                     },
                   ),
                 ),
