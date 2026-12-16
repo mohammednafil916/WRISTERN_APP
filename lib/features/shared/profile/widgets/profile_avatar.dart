@@ -2,7 +2,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
-import 'package:wristern_app/features/user/profile/viewmodels/profile_viewmodel.dart';
+import 'package:wristern_app/features/shared/profile/viewmodels/profile_viewmodel.dart';
 
 class ProfileAvatar extends ConsumerStatefulWidget {
   final String? avatarUrl;

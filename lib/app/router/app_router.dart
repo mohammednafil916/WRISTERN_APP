@@ -11,7 +11,7 @@ import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
-import 'package:wristern_app/features/user/profile/models/profile_model.dart';
+import 'package:wristern_app/features/shared/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
 import 'package:wristern_app/features/user/catalog/views/product_details_screen.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
