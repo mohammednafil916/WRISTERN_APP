@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wristern_app/features/user/cart/models/cart_item_model.dart';
 import 'package:wristern_app/features/user/checkout/repositories/checkout_repository.dart';
+import 'package:wristern_app/features/user/orders/viewmodels/order_viewmodel.dart';
 
 final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
   return CheckoutRepository();
@@ -28,6 +29,9 @@ class CheckoutViewModel extends AsyncNotifier<void> {
         addressId: addressId,
         items: items,
       );
+
+      // Refresh orders after successfully placing an order.
+      ref.invalidate(orderViewModelProvider);
 
       state = const AsyncData(null);
 

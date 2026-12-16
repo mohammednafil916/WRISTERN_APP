@@ -8,7 +8,6 @@ import 'package:wristern_app/features/user/profile/widgets/profile_info_tile.dar
 import 'package:wristern_app/features/user/profile/widgets/profile_menu_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_logout_tile.dart';
 import 'package:wristern_app/features/user/profile/widgets/profile_avatar.dart';
-import 'package:wristern_app/features/user/addresses/views/addresses_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -80,6 +79,7 @@ class ProfileScreen extends ConsumerWidget {
 
                 const SizedBox(height: 30),
 
+                // Personal Information
                 ProfileSection(
                   title: 'Personal Information',
                   children: [
@@ -108,28 +108,34 @@ class ProfileScreen extends ConsumerWidget {
 
                 const SizedBox(height: 24),
 
+                // My Account
                 ProfileSection(
                   title: 'My Account',
                   children: [
                     ProfileMenuTile(
-                      icon: Icons.shopping_bag_outlined,
-                      title: 'My Orders',
+                      icon: Icons.shopping_cart_outlined,
+                      title: 'My Cart',
                       onTap: () {
-                        context.push('/orders');
+                        context.push('/cart');
                       },
                     ),
+
+                    ProfileMenuTile(
+                      icon: Icons.favorite_border,
+                      title: 'My Favorites',
+                      onTap: () {
+                        context.push('/favorites');
+                      },
+                    ),
+
                     ProfileMenuTile(
                       icon: Icons.location_on_outlined,
                       title: 'My Addresses',
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const AddressesScreen(),
-                          ),
-                        );
+                        context.push('/addresses');
                       },
                     ),
+
                     ProfileMenuTile(
                       icon: Icons.edit_outlined,
                       title: 'Edit Profile',
@@ -137,6 +143,7 @@ class ProfileScreen extends ConsumerWidget {
                         context.push('/edit-profile', extra: profile);
                       },
                     ),
+
                     ProfileMenuTile(
                       icon: Icons.lock_outline,
                       title: 'Change Password',

@@ -13,11 +13,11 @@ final orderViewModelProvider =
     AsyncNotifierProvider<OrderViewModel, List<OrderModel>>(OrderViewModel.new);
 
 class OrderViewModel extends AsyncNotifier<List<OrderModel>> {
-  late final OrderRepository _repository;
+  // Access the repository whenever needed.
+  OrderRepository get _repository => ref.read(orderRepositoryProvider);
 
   @override
   Future<List<OrderModel>> build() async {
-    _repository = ref.read(orderRepositoryProvider);
     return _repository.getOrders();
   }
 

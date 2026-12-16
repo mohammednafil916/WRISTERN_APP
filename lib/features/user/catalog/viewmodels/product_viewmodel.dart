@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
@@ -51,6 +52,56 @@ class ProductViewModel extends AsyncNotifier<List<ProductModel>> {
   // Fetch complete product details using its ID.
   Future<ProductModel> getProductById(String productId) {
     return _productRepository.getProductById(productId);
+  }
+
+  // Refresh products while preserving the current search,
+  // filters, sorting and already-loaded pages.
+  Future<void> refreshProducts() async {
+    final requestId = ++_requestId;
+    final loadedPages = _currentPage;
+
+    try {
+      final refreshedProducts = <ProductModel>[];
+
+      for (int page = 1; page <= loadedPages; page++) {
+        final products = await _productRepository.getProducts(
+          page: page,
+          searchQuery: _searchQuery,
+          filters: _filters,
+        );
+
+        refreshedProducts.addAll(products);
+
+        if (products.length < ProductRepository.pageSize) {
+          break;
+        }
+      }
+
+      // Ignore outdated refresh requests.
+      if (requestId != _requestId) return;
+
+      _currentPage =
+          (refreshedProducts.length / ProductRepository.pageSize).ceil();
+
+      _hasMore = refreshedProducts.length >=
+          _currentPage * ProductRepository.pageSize;
+
+      _loadMoreError = null;
+
+      state = AsyncData(refreshedProducts);
+    } catch (error, stackTrace) {
+      if (requestId != _requestId) return;
+
+      // Keep existing products visible if refresh fails.
+      final existingProducts = state.asData?.value;
+
+      if (existingProducts != null) {
+        _loadMoreError = error.toString();
+        state = AsyncData(existingProducts);
+      } else {
+        state = AsyncError(error, stackTrace);
+      }
+    }
   }
 
   // Search products by name, brand, category or reference.
@@ -109,7 +160,7 @@ class ProductViewModel extends AsyncNotifier<List<ProductModel>> {
     }
   }
 
-  // Load the next page of products.
+  // Load the next page.
   Future<void> loadMoreProducts() async {
     if (_isLoadingMore || !_hasMore) return;
 
@@ -156,5 +207,5 @@ class ProductViewModel extends AsyncNotifier<List<ProductModel>> {
 
 final productViewModelProvider =
     AsyncNotifierProvider<ProductViewModel, List<ProductModel>>(
-      ProductViewModel.new,
-    );
+  ProductViewModel.new,
+);

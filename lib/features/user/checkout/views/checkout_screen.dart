@@ -3,14 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/addresses/viewmodels/address_viewmodel.dart';
+import 'package:wristern_app/features/user/cart/models/cart_item_model.dart';
 import 'package:wristern_app/features/user/cart/viewmodels/cart_viewmodel.dart';
+import 'package:wristern_app/features/user/catalog/viewmodels/product_viewmodel.dart';
 import 'package:wristern_app/features/user/checkout/viewmodels/checkout_viewmodel.dart';
 import 'package:wristern_app/features/user/checkout/widgets/checkout_address_section.dart';
 import 'package:wristern_app/features/user/checkout/widgets/checkout_order_summary.dart';
 import 'package:wristern_app/features/user/checkout/widgets/checkout_payment_section.dart';
+import 'package:wristern_app/features/user/home/widgets/home_new_arrivals_section.dart';
+import 'package:wristern_app/features/user/home/widgets/home_top_picks_section.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
-  const CheckoutScreen({super.key});
+  final CartItemModel? directPurchaseItem;
+
+  const CheckoutScreen({super.key, this.directPurchaseItem});
 
   @override
   ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -20,11 +26,31 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   String? _selectedAddressId;
   bool _isPlacingOrder = false;
 
+  bool get isDirectPurchase => widget.directPurchaseItem != null;
+
+  List<CartItemModel> get checkoutItems {
+    if (widget.directPurchaseItem != null) {
+      return [widget.directPurchaseItem!];
+    }
+
+    return ref.read(cartViewModelProvider);
+  }
+
+  // Refresh product stock after a successful order.
+  Future<void> _refreshProductData() async {
+    // Refresh the Products catalog.
+    await ref.read(productViewModelProvider.notifier).refreshProducts();
+
+    // Refresh Home sections.
+    ref.invalidate(homeTopPicksProvider);
+    ref.invalidate(homeNewArrivalsProvider);
+  }
+
   Future<void> _placeOrder() async {
     if (_isPlacingOrder) return;
 
     final selectedAddressId = _selectedAddressId;
-    final cartItems = ref.read(cartViewModelProvider);
+    final items = checkoutItems;
 
     if (selectedAddressId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -35,7 +61,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
-    if (cartItems.isEmpty) {
+    if (items.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
       return;
@@ -48,10 +74,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     try {
       final orderId = await ref
           .read(checkoutViewModelProvider.notifier)
-          .placeCodOrder(addressId: selectedAddressId, items: cartItems);
+          .placeCodOrder(addressId: selectedAddressId, items: items);
 
-      // Clear the cart only after successful order creation.
-      await ref.read(cartViewModelProvider.notifier).clearCart();
+      // Clear cart only for normal cart checkout.
+      if (!isDirectPurchase) {
+        await ref.read(cartViewModelProvider.notifier).clearCart();
+      }
+
+      // Refresh product data after successful order placement.
+      await _refreshProductData();
 
       if (!mounted) return;
 
@@ -105,8 +136,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final addressState = ref.watch(addressViewModelProvider);
-    final cartItems = ref.watch(cartViewModelProvider);
-    final cartViewModel = ref.read(cartViewModelProvider.notifier);
+    final cartItems = checkoutItems;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -157,6 +187,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       ? addresses.first.id
                       : null;
                 }
+
+                final totalItems = cartItems.fold<int>(
+                  0,
+                  (total, item) => total + item.quantity,
+                );
+
+                final subtotal = cartItems.fold<double>(
+                  0,
+                  (total, item) => total + (item.price * item.quantity),
+                );
 
                 return Column(
                   children: [
@@ -218,9 +258,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
                             const SizedBox(height: 28),
 
-                            const Text(
-                              'Your Items',
-                              style: TextStyle(
+                            Text(
+                              isDirectPurchase
+                                  ? 'Your Selected Item'
+                                  : 'Your Items',
+                              style: const TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -265,8 +307,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ),
 
                     CheckoutOrderSummary(
-                      totalItems: cartViewModel.totalItems,
-                      subtotal: cartViewModel.totalPrice,
+                      totalItems: totalItems,
+                      subtotal: subtotal,
                       isLoading: _isPlacingOrder,
                       onPlaceOrder: _placeOrder,
                     ),

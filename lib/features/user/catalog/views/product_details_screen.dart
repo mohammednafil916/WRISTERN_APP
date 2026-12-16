@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/user/catalog/viewmodels/product_viewmodel.dart';
+import 'package:wristern_app/features/user/cart/models/cart_item_model.dart';
 import 'package:wristern_app/features/user/cart/viewmodels/cart_viewmodel.dart';
 import 'package:wristern_app/features/user/cart/widgets/cart_icon_button.dart';
 
@@ -19,7 +21,40 @@ class ProductDetailsScreen extends ConsumerStatefulWidget {
 class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   int _currentImageIndex = 0;
 
-  ProductModel get product => widget.product;
+  ProductModel? _latestProduct;
+  bool _isLoadingProduct = true;
+
+  // Always use the latest product when available.
+  ProductModel get product => _latestProduct ?? widget.product;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLatestProduct();
+  }
+
+  // Fetch the latest product information from Supabase.
+  Future<void> _loadLatestProduct() async {
+    try {
+      final latestProduct = await ref
+          .read(productViewModelProvider.notifier)
+          .getProductById(widget.product.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        _latestProduct = latestProduct;
+      });
+    } catch (error) {
+      // Keep the original product if refreshing fails.
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingProduct = false;
+        });
+      }
+    }
+  }
 
   // Add product to cart.
   Future<void> _addToCart() async {
@@ -74,6 +109,40 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         ),
       );
     }
+  }
+
+  // Buy the selected product directly.
+  void _buyNow() {
+    if (_isLoadingProduct) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please wait while we check product availability.'),
+        ),
+      );
+      return;
+    }
+
+    if (product.stockQty <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This product is out of stock.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final item = CartItemModel(
+      productId: product.id,
+      name: product.name,
+      brandName: product.brandName,
+      price: product.price,
+      quantity: 1,
+      imageUrl: product.imageUrls.isNotEmpty ? product.imageUrls.first : null,
+      stockQty: product.stockQty,
+    );
+
+    context.push('/checkout', extra: item);
   }
 
   @override
@@ -179,9 +248,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      // Checkout functionality will be added later.
-                    },
+                    onPressed: _buyNow,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.background,
@@ -235,9 +302,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
               : _imagePlaceholder(),
         ),
 
-        // Image indicator dots.
         if (product.imageUrls.length > 1) ...[
           const SizedBox(height: 14),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(product.imageUrls.length, (index) {
@@ -264,6 +331,26 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 
   // Stock availability.
   Widget _buildStockStatus() {
+    if (_isLoadingProduct) {
+      return const Row(
+        children: [
+          SizedBox(
+            height: 16,
+            width: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
+          ),
+          SizedBox(width: 10),
+          Text(
+            'Checking availability...',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ],
+      );
+    }
+
     final isAvailable = product.stockQty > 0;
 
     return Row(
