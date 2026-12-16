@@ -8,10 +8,11 @@ import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:wristern_app/features/auth/views/login_screen.dart';
 import 'package:wristern_app/features/auth/views/signup_screen.dart';
 import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
+import 'package:wristern_app/features/shared/profile/models/profile_model.dart';
+import 'package:wristern_app/features/shared/profile/viewmodels/profile_viewmodel.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
-import 'package:wristern_app/features/shared/profile/models/profile_model.dart';
 import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
 import 'package:wristern_app/features/user/catalog/views/product_details_screen.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
@@ -28,6 +29,8 @@ import 'package:wristern_app/features/user/addresses/views/address_form_screen.d
 import 'package:wristern_app/features/user/addresses/models/address_model.dart';
 import 'package:wristern_app/features/user/checkout/views/checkout_screen.dart';
 
+import 'package:wristern_app/features/admin/dashboard/views/admin_dashboard_screen.dart';
+
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
     notifyListeners();
@@ -37,8 +40,13 @@ class AuthRefreshNotifier extends ChangeNotifier {
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authRefreshNotifier = AuthRefreshNotifier();
 
-  // Refresh GoRouter whenever authentication state changes.
+  // Refresh navigation when authentication changes.
   ref.listen(authViewModelProvider, (previous, next) {
+    authRefreshNotifier.refresh();
+  });
+
+  // Refresh navigation when the user's profile or role changes.
+  ref.listen(profileViewModelProvider, (previous, next) {
     authRefreshNotifier.refresh();
   });
 
@@ -46,15 +54,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/loading',
     refreshListenable: authRefreshNotifier,
 
-    // Authentication redirect logic.
     redirect: (context, state) {
-      final authState = ref.read(authViewModelProvider);
       final currentLocation = state.matchedLocation;
 
+      final authState = ref.read(authViewModelProvider);
+      final profileState = ref.read(profileViewModelProvider);
+
+      final isAuthRoute =
+          currentLocation == '/login' ||
+          currentLocation == '/signup' ||
+          currentLocation == '/verify-otp';
+
+      // Authentication error.
       if (authState.hasError) {
         return currentLocation == '/auth-error' ? null : '/auth-error';
       }
 
+      // Wait for authentication.
       if (authState.isLoading) {
         return currentLocation == '/loading' ? null : '/loading';
       }
@@ -62,30 +78,63 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final session = authState.value?.session;
       final isLoggedIn = session != null;
 
-      final isAuthRoute =
-          currentLocation == '/login' ||
-          currentLocation == '/signup' ||
-          currentLocation == '/verify-otp';
-
-      if (!isLoggedIn && !isAuthRoute) {
+      // Send logged-out users to login.
+      if (!isLoggedIn) {
+        if (isAuthRoute) return null;
         return '/login';
       }
 
-      if (isLoggedIn && (isAuthRoute || currentLocation == '/loading')) {
-        return '/home';
+      // Wait for the logged-in user's profile.
+      if (profileState.isLoading) {
+        return currentLocation == '/loading' ? null : '/loading';
       }
 
-      return null;
+      // Profile loading error.
+      if (profileState.hasError) {
+        return currentLocation == '/profile-error' ? null : '/profile-error';
+      }
+
+      final profile = profileState.value;
+
+      // A logged-in account must have a profile.
+      if (profile == null) {
+        return currentLocation == '/profile-error' ? null : '/profile-error';
+      }
+
+      final role = profile.role.toLowerCase();
+
+      // Admin account.
+      if (role == 'admin') {
+        if (currentLocation == '/admin') return null;
+
+        return '/admin';
+      }
+
+      // User account.
+      if (role == 'user') {
+        if (isAuthRoute ||
+            currentLocation == '/loading' ||
+            currentLocation == '/admin') {
+          return '/home';
+        }
+
+        if (currentLocation == '/profile-error') {
+          return '/home';
+        }
+
+        return null;
+      }
+
+      // Unknown role.
+      return currentLocation == '/access-denied' ? null : '/access-denied';
     },
 
     routes: [
-      // Splash screen.
       GoRoute(
         path: '/loading',
         builder: (context, state) => const SplashScreen(),
       ),
 
-      // Authentication error screen.
       GoRoute(
         path: '/auth-error',
         builder: (context, state) {
@@ -100,16 +149,48 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Login.
+      GoRoute(
+        path: '/profile-error',
+        builder: (context, state) {
+          final profileState = ref.read(profileViewModelProvider);
+
+          return AppError(
+            message: profileState.hasError
+                ? ErrorHandler.getMessage(profileState.error!)
+                : 'Your profile could not be found. Please contact support.',
+            onRetry: () {
+              ref.invalidate(profileViewModelProvider);
+            },
+          );
+        },
+      ),
+
+      GoRoute(
+        path: '/access-denied',
+        builder: (context, state) {
+          return const Scaffold(
+            backgroundColor: Color(0xFF121212),
+            body: Center(
+              child: Text(
+                'Access Denied',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
 
-      // Signup.
       GoRoute(
         path: '/signup',
         builder: (context, state) => const SignupScreen(),
       ),
 
-      // OTP verification.
       GoRoute(
         path: '/verify-otp',
         builder: (context, state) {
@@ -123,13 +204,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Main user navigation.
+      // Admin Dashboard.
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminDashboardScreen(),
+      ),
+
+      // User navigation.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return UserNavigationShell(navigationShell: navigationShell);
         },
         branches: [
-          // Home tab.
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -138,8 +224,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-
-          // Products tab.
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -156,8 +240,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-
-          // Orders tab.
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -166,8 +248,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-
-          // Profile tab.
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -179,7 +259,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Order Details.
       GoRoute(
         path: '/order-details',
         builder: (context, state) {
@@ -193,16 +272,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Favorites.
       GoRoute(
         path: '/favorites',
         builder: (context, state) => const FavoritesScreen(),
       ),
 
-      // Cart.
       GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
 
-      // Checkout.
       GoRoute(
         path: '/checkout',
         builder: (context, state) {
@@ -214,13 +290,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Saved addresses.
       GoRoute(
         path: '/addresses',
         builder: (context, state) => const AddressesScreen(),
       ),
 
-      // Address form.
       GoRoute(
         path: '/address-form',
         builder: (context, state) {
@@ -234,7 +308,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Product Details.
       GoRoute(
         path: '/product-details',
         builder: (context, state) {
@@ -248,7 +321,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Edit Profile.
       GoRoute(
         path: '/edit-profile',
         builder: (context, state) {
