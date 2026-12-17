@@ -1,7 +1,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
-import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/repositories/product_repository.dart';
 
 class ProductViewModel extends AsyncNotifier<List<ProductModel>> {

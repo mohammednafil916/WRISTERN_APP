@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wristern_app/features/user/cart/models/cart_item_model.dart';
 import 'package:wristern_app/features/user/cart/repositories/cart_repository.dart';
-import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 
 final cartViewModelProvider =
     NotifierProvider<CartViewModel, List<CartItemModel>>(CartViewModel.new);

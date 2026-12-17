@@ -10,13 +10,13 @@ import 'package:wristern_app/features/auth/views/signup_screen.dart';
 import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 import 'package:wristern_app/features/shared/profile/models/profile_model.dart';
 import 'package:wristern_app/features/shared/profile/viewmodels/profile_viewmodel.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
 import 'package:wristern_app/features/user/catalog/views/catalog_screen.dart';
 import 'package:wristern_app/features/user/catalog/views/product_details_screen.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
-import 'package:wristern_app/features/user/catalog/models/product_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/orders/views/order_details_screen.dart';
 import 'package:wristern_app/features/user/orders/models/order_model.dart';
@@ -30,6 +30,7 @@ import 'package:wristern_app/features/user/addresses/models/address_model.dart';
 import 'package:wristern_app/features/user/checkout/views/checkout_screen.dart';
 import 'package:wristern_app/features/admin/dashboard/views/admin_dashboard_screen.dart';
 import 'package:wristern_app/features/admin/navigation/views/admin_navigation_shell.dart';
+import 'package:wristern_app/features/admin/products/views/admin_products_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -212,6 +213,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/admin',
             builder: (context, state) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/products',
+            builder: (context, state) => const AdminProductsScreen(),
           ),
         ],
       ),

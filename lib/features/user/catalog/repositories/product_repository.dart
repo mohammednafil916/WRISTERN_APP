@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
-import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 
 class ProductRepository {
   final SupabaseClient _supabase = Supabase.instance.client;

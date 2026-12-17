@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/user/favorites/repositories/favorite_repository.dart';
 
 final favoriteViewModelProvider =

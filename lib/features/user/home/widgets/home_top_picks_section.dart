@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
-import 'package:wristern_app/features/user/catalog/models/product_model.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/repositories/product_repository.dart';
 import 'package:wristern_app/features/user/catalog/widgets/product_card.dart';
 
