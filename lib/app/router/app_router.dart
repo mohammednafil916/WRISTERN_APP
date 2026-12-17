@@ -28,8 +28,8 @@ import 'package:wristern_app/features/user/addresses/views/addresses_screen.dart
 import 'package:wristern_app/features/user/addresses/views/address_form_screen.dart';
 import 'package:wristern_app/features/user/addresses/models/address_model.dart';
 import 'package:wristern_app/features/user/checkout/views/checkout_screen.dart';
-
 import 'package:wristern_app/features/admin/dashboard/views/admin_dashboard_screen.dart';
+import 'package:wristern_app/features/admin/navigation/views/admin_navigation_shell.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -105,7 +105,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // Admin account.
       if (role == 'admin') {
-        if (currentLocation == '/admin') return null;
+        if (currentLocation.startsWith('/admin')) {
+          return null;
+        }
 
         return '/admin';
       }
@@ -114,11 +116,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (role == 'user') {
         if (isAuthRoute ||
             currentLocation == '/loading' ||
-            currentLocation == '/admin') {
-          return '/home';
-        }
-
-        if (currentLocation == '/profile-error') {
+            currentLocation.startsWith('/admin') ||
+            currentLocation == '/profile-error') {
           return '/home';
         }
 
@@ -204,13 +203,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Admin Dashboard.
-      GoRoute(
-        path: '/admin',
-        builder: (context, state) => const AdminDashboardScreen(),
+      // Admin Navigation.
+      ShellRoute(
+        builder: (context, state, child) {
+          return AdminNavigationShell(child: child);
+        },
+        routes: [
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminDashboardScreen(),
+          ),
+        ],
       ),
 
-      // User navigation.
+      // User Navigation.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return UserNavigationShell(navigationShell: navigationShell);
@@ -224,6 +230,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -240,6 +247,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -248,6 +256,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+
           StatefulShellBranch(
             routes: [
               GoRoute(
