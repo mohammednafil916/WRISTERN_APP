@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:wristern_app/features/admin/products/repositories/admin_product_repository.dart';
 import 'package:wristern_app/features/shared/products/models/product_model.dart';
 
@@ -21,6 +22,11 @@ class AdminProductViewModel extends AsyncNotifier<List<ProductModel>> {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() => _repository.getAllProducts());
+  }
+
+  // Upload selected product images to Supabase Storage.
+  Future<List<String>> uploadProductImages(List<XFile> images) {
+    return _repository.uploadProductImages(images);
   }
 
   // Add a product and refresh the list.

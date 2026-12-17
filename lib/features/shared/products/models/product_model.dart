@@ -1,5 +1,6 @@
 class ProductModel {
   final String id;
+  final String sku;
   final String brandId;
   final String categoryId;
   final String name;
@@ -18,6 +19,7 @@ class ProductModel {
 
   const ProductModel({
     required this.id,
+    required this.sku,
     required this.brandId,
     required this.categoryId,
     required this.name,
@@ -41,10 +43,11 @@ class ProductModel {
 
     return ProductModel(
       id: map['id'],
+      sku: map['sku'],
       brandId: map['brand_id'],
       categoryId: map['category_id'],
       name: map['name'],
-      referenceNo: map['reference_no'],
+      referenceNo: map['reference_no'] ?? '',
       description: map['description'],
       movementType: map['movement_type'],
       caseDiameterMm: (map['case_diameter_mm'] as num?)?.toDouble(),

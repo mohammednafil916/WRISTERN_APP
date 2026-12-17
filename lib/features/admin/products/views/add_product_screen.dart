@@ -27,9 +27,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _waterResistanceController = TextEditingController();
   final _priceController = TextEditingController();
   final _stockController = TextEditingController();
+
   final List<XFile> _selectedImages = [];
+
   String? _selectedBrandId;
   String? _selectedCategoryId;
+
   bool _isSaving = false;
 
   @override
@@ -49,6 +52,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required.';
     }
+
     return null;
   }
 
@@ -62,6 +66,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (price == null || price < 0) {
       return 'Enter a valid price (0 or above).';
     }
+
     return null;
   }
 
@@ -75,17 +80,21 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (stock == null || stock < 0) {
       return 'Enter a valid whole number (0 or above).';
     }
+
     return null;
   }
 
   String? _diameterValidator(String? value) {
-    if (value == null || value.trim().isEmpty) return null;
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
 
     final diameter = double.tryParse(value.trim());
 
     if (diameter == null || diameter <= 0) {
       return 'Enter a valid diameter.';
     }
+
     return null;
   }
 
@@ -102,22 +111,29 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await ref
-          .read(adminProductViewModelProvider.notifier)
-          .addProduct(
-            brandId: _selectedBrandId!,
-            categoryId: _selectedCategoryId!,
-            name: _nameController.text.trim(),
-            referenceNo: _referenceController.text.trim(),
-            description: _optionalValue(_descriptionController),
-            movementType: _optionalValue(_movementController),
-            caseDiameterMm: _diameterController.text.trim().isEmpty
-                ? null
-                : double.parse(_diameterController.text.trim()),
-            waterResistance: _optionalValue(_waterResistanceController),
-            price: double.parse(_priceController.text.trim()),
-            stockQty: int.parse(_stockController.text.trim()),
-          );
+      final viewModel = ref.read(adminProductViewModelProvider.notifier);
+
+      // Upload selected images and collect their public URLs.
+      final imageUrls = _selectedImages.isEmpty
+          ? <String>[]
+          : await viewModel.uploadProductImages(_selectedImages);
+
+      // Save product details along with the image URLs.
+      await viewModel.addProduct(
+        brandId: _selectedBrandId!,
+        categoryId: _selectedCategoryId!,
+        name: _nameController.text.trim(),
+        referenceNo: _referenceController.text.trim(),
+        description: _optionalValue(_descriptionController),
+        movementType: _optionalValue(_movementController),
+        caseDiameterMm: _diameterController.text.trim().isEmpty
+            ? null
+            : double.parse(_diameterController.text.trim()),
+        waterResistance: _optionalValue(_waterResistanceController),
+        price: double.parse(_priceController.text.trim()),
+        stockQty: int.parse(_stockController.text.trim()),
+        imageUrls: imageUrls,
+      );
 
       if (!mounted) return;
 
@@ -139,12 +155,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
   String? _optionalValue(TextEditingController controller) {
     final value = controller.text.trim();
+
     return value.isEmpty ? null : value;
   }
 

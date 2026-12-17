@@ -77,10 +77,9 @@ class AddProductFormSections extends StatelessWidget {
         ),
         _spacing(),
         AdminProductFormField(
-          label: 'Reference Number *',
-          hint: 'Enter unique reference number',
+          label: 'Manufacturer Reference (Optional)',
+          hint: 'Enter manufacturer reference number',
           controller: referenceController,
-          validator: requiredValidator,
         ),
         _spacing(),
         AdminProductDropdown(

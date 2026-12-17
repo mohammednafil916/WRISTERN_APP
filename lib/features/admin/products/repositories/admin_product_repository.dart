@@ -110,7 +110,9 @@ class AdminProductRepository {
           'brand_id': brandId,
           'category_id': categoryId,
           'name': name.trim(),
-          'reference_no': referenceNo.trim(),
+          'reference_no': referenceNo.trim().isEmpty
+              ? null
+              : referenceNo.trim(),
           'description': description,
           'movement_type': movementType,
           'case_diameter_mm': caseDiameterMm,
@@ -143,7 +145,9 @@ class AdminProductRepository {
           'brand_id': brandId,
           'category_id': categoryId,
           'name': name.trim(),
-          'reference_no': referenceNo.trim(),
+          'reference_no': referenceNo.trim().isEmpty
+              ? null
+              : referenceNo.trim(),
           'description': description,
           'movement_type': movementType,
           'case_diameter_mm': caseDiameterMm,
