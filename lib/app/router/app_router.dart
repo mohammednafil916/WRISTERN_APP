@@ -32,6 +32,7 @@ import 'package:wristern_app/features/admin/dashboard/views/admin_dashboard_scre
 import 'package:wristern_app/features/admin/navigation/views/admin_navigation_shell.dart';
 import 'package:wristern_app/features/admin/products/views/admin_products_screen.dart';
 import 'package:wristern_app/features/admin/products/views/add_product_screen.dart';
+import 'package:wristern_app/features/admin/products/views/admin_product_details_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -224,6 +225,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/admin/products/add',
             builder: (context, state) => const AddProductScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/products/details',
+            builder: (context, state) {
+              final product = state.extra;
+
+              if (product is! ProductModel) {
+                return const AdminProductsScreen();
+              }
+
+              return AdminProductDetailsScreen(product: product);
+            },
           ),
         ],
       ),
