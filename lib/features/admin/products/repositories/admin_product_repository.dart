@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wristern_app/features/shared/products/models/product_model.dart';
 
@@ -5,6 +6,7 @@ class AdminProductRepository {
   final SupabaseClient _supabase = Supabase.instance.client;
 
   static const Duration requestTimeout = Duration(seconds: 15);
+  static const int maxImageSize = 5 * 1024 * 1024;
 
   // Fetch all products for Admin management.
   Future<List<ProductModel>> getAllProducts() async {
@@ -15,6 +17,77 @@ class AdminProductRepository {
         .timeout(requestTimeout);
 
     return response.map((product) => ProductModel.fromMap(product)).toList();
+  }
+
+  // Upload multiple product images to Supabase Storage.
+  Future<List<String>> uploadProductImages(List<XFile> images) async {
+    final user = _supabase.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User is not logged in.');
+    }
+
+    final uploadedPaths = <String>[];
+    final imageUrls = <String>[];
+
+    const contentTypes = {
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'webp': 'image/webp',
+    };
+
+    try {
+      for (var i = 0; i < images.length; i++) {
+        final image = images[i];
+        final extension = image.name.split('.').last.toLowerCase();
+
+        if (!contentTypes.containsKey(extension)) {
+          throw Exception(
+            'Unsupported image format: ${image.name}. '
+            'Use JPG, PNG or WebP.',
+          );
+        }
+
+        final imageBytes = await image.readAsBytes();
+
+        if (imageBytes.length > maxImageSize) {
+          throw Exception('${image.name} exceeds the 5 MB image limit.');
+        }
+
+        final filePath =
+            'products/${user.id}/${DateTime.now().microsecondsSinceEpoch}_$i.$extension';
+
+        await _supabase.storage
+            .from('product-images')
+            .uploadBinary(
+              filePath,
+              imageBytes,
+              fileOptions: FileOptions(
+                upsert: false,
+                contentType: contentTypes[extension],
+              ),
+            )
+            .timeout(requestTimeout);
+
+        uploadedPaths.add(filePath);
+
+        final publicUrl = _supabase.storage
+            .from('product-images')
+            .getPublicUrl(filePath);
+
+        imageUrls.add(publicUrl);
+      }
+
+      return imageUrls;
+    } catch (error) {
+      // Remove already uploaded images if a later upload fails.
+      if (uploadedPaths.isNotEmpty) {
+        await _supabase.storage.from('product-images').remove(uploadedPaths);
+      }
+
+      rethrow;
+    }
   }
 
   // Add a new product.
