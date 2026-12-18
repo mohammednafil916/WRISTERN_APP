@@ -82,17 +82,21 @@ class AdminSidebar extends StatelessWidget {
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: ListTile(
-                    selected: isSelected,
-                    selectedColor: Theme.of(context).colorScheme.primary,
-                    selectedTileColor: Theme.of(context).colorScheme.primary
-                        .withValues(alpha: 0.12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    child: ListTile(
+                      selected: isSelected,
+                      selectedColor: Theme.of(context).colorScheme.primary,
+                      selectedTileColor: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      leading: Icon(destination['icon'] as IconData),
+                      title: Text(destination['title'] as String),
+                      onTap: () => onDestinationSelected(path),
                     ),
-                    leading: Icon(destination['icon'] as IconData),
-                    title: Text(destination['title'] as String),
-                    onTap: () => onDestinationSelected(path),
                   ),
                 );
               },

@@ -62,6 +62,7 @@ class _AppStartupState extends ConsumerState<AppStartup> {
         if (snapshot.connectionState != ConnectionState.done) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
+            initialRoute: '/',
             theme: AppTheme.darkTheme,
             home: const SplashScreen(),
           );
@@ -71,6 +72,7 @@ class _AppStartupState extends ConsumerState<AppStartup> {
         if (snapshot.hasError) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
+            initialRoute: '/',
             theme: AppTheme.darkTheme,
             home: AppError(
               message: ErrorHandler.getMessage(snapshot.error!),
