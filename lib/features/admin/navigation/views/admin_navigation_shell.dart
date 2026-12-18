@@ -26,19 +26,15 @@ class AdminNavigationShell extends StatelessWidget {
             backgroundColor: AppColors.background,
             body: Row(
               children: [
-                // Permanent sidebar.
                 AdminSidebar(
                   selectedPath: location,
                   onDestinationSelected: (path) {
                     _navigate(context, path);
                   },
                 ),
-
-                // Main content area.
                 Expanded(
                   child: Column(
                     children: [
-                      // Desktop header.
                       Container(
                         height: 64,
                         width: double.infinity,
@@ -54,8 +50,6 @@ class AdminNavigationShell extends StatelessWidget {
                           ),
                         ),
                       ),
-
-                      // Selected page.
                       Expanded(child: child),
                     ],
                   ),
@@ -83,7 +77,7 @@ class AdminNavigationShell extends StatelessWidget {
               },
             ),
           ),
-          body: child,
+          body: SizedBox.expand(child: child),
         );
       },
     );

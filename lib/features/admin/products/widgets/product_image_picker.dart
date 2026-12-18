@@ -1,15 +1,18 @@
 import 'dart:typed_data';
-
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProductImagePicker extends StatefulWidget {
   final ValueChanged<List<XFile>> onChanged;
+  final ValueChanged<List<String>>? onExistingImagesChanged;
+  final List<String> initialImageUrls;
   final bool enabled;
 
   const ProductImagePicker({
     super.key,
     required this.onChanged,
+    this.onExistingImagesChanged,
+    this.initialImageUrls = const [],
     this.enabled = true,
   });
 
@@ -22,6 +25,13 @@ class _ProductImagePickerState extends State<ProductImagePicker> {
 
   final List<XFile> _images = [];
   final List<Uint8List> _imageBytes = [];
+  late List<String> _existingImageUrls;
+
+  @override
+  void initState() {
+    super.initState();
+    _existingImageUrls = List<String>.from(widget.initialImageUrls);
+  }
 
   Future<void> _pickImages() async {
     try {
@@ -64,7 +74,15 @@ class _ProductImagePickerState extends State<ProductImagePicker> {
     }
   }
 
-  void _removeImage(int index) {
+  void _removeExistingImage(int index) {
+    setState(() {
+      _existingImageUrls.removeAt(index);
+    });
+
+    widget.onExistingImagesChanged?.call(List.unmodifiable(_existingImageUrls));
+  }
+
+  void _removeNewImage(int index) {
     setState(() {
       _images.removeAt(index);
       _imageBytes.removeAt(index);
@@ -80,8 +98,52 @@ class _ProductImagePickerState extends State<ProductImagePicker> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Widget _buildImageTile({
+    required Widget image,
+    required VoidCallback onRemove,
+    required bool isMain,
+  }) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(width: 100, height: 100, child: image),
+        ),
+        if (isMain)
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              color: Colors.black54,
+              padding: const EdgeInsets.all(4),
+              child: const Text(
+                'Main',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 11),
+              ),
+            ),
+          ),
+        Positioned(
+          top: 4,
+          right: 4,
+          child: InkWell(
+            onTap: widget.enabled ? onRemove : null,
+            child: const CircleAvatar(
+              radius: 12,
+              backgroundColor: Colors.red,
+              child: Icon(Icons.close, size: 14, color: Colors.white),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasImages = _existingImageUrls.isNotEmpty || _imageBytes.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -100,53 +162,33 @@ class _ProductImagePickerState extends State<ProductImagePicker> {
           icon: const Icon(Icons.add_photo_alternate_outlined),
           label: const Text('Choose Images'),
         ),
-        if (_imageBytes.isNotEmpty) ...[
+        if (hasImages) ...[
           const SizedBox(height: 16),
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: List.generate(_imageBytes.length, (index) {
-              return Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.memory(
-                      _imageBytes[index],
-                      width: 100,
-                      height: 100,
-                      fit: BoxFit.cover,
-                    ),
+            children: [
+              ...List.generate(_existingImageUrls.length, (index) {
+                return _buildImageTile(
+                  image: Image.network(
+                    _existingImageUrls[index],
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(Icons.broken_image_outlined);
+                    },
                   ),
-                  if (index == 0)
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: Container(
-                        color: Colors.black54,
-                        padding: const EdgeInsets.all(4),
-                        child: const Text(
-                          'Main',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white, fontSize: 11),
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: InkWell(
-                      onTap: widget.enabled ? () => _removeImage(index) : null,
-                      child: const CircleAvatar(
-                        radius: 12,
-                        backgroundColor: Colors.red,
-                        child: Icon(Icons.close, size: 14, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }),
+                  onRemove: () => _removeExistingImage(index),
+                  isMain: index == 0,
+                );
+              }),
+              ...List.generate(_imageBytes.length, (index) {
+                return _buildImageTile(
+                  image: Image.memory(_imageBytes[index], fit: BoxFit.cover),
+                  onRemove: () => _removeNewImage(index),
+                  isMain: _existingImageUrls.isEmpty && index == 0,
+                );
+              }),
+            ],
           ),
         ],
       ],

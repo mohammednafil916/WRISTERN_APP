@@ -7,10 +7,13 @@ import 'package:wristern_app/features/admin/products/viewmodels/admin_product_vi
 import 'package:wristern_app/features/admin/products/widgets/add_product_form_sections.dart';
 import 'package:wristern_app/features/admin/products/widgets/product_image_picker.dart';
 import 'package:wristern_app/features/brands/viewmodels/brand_viewmodel.dart';
+import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/category_viewmodel.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
-  const AddProductScreen({super.key});
+  final ProductModel? product;
+
+  const AddProductScreen({super.key, this.product});
 
   @override
   ConsumerState<AddProductScreen> createState() => _AddProductScreenState();
@@ -29,11 +32,37 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _stockController = TextEditingController();
 
   final List<XFile> _selectedImages = [];
+  late List<String> _existingImageUrls;
 
   String? _selectedBrandId;
   String? _selectedCategoryId;
 
   bool _isSaving = false;
+
+  bool get _isEditing => widget.product != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final product = widget.product;
+
+    _existingImageUrls = List<String>.from(product?.imageUrls ?? []);
+
+    if (product != null) {
+      _nameController.text = product.name;
+      _referenceController.text = product.referenceNo;
+      _descriptionController.text = product.description ?? '';
+      _movementController.text = product.movementType ?? '';
+      _diameterController.text = product.caseDiameterMm?.toString() ?? '';
+      _waterResistanceController.text = product.waterResistance ?? '';
+      _priceController.text = product.price.toString();
+      _stockController.text = product.stockQty.toString();
+
+      _selectedBrandId = product.brandId;
+      _selectedCategoryId = product.categoryId;
+    }
+  }
 
   @override
   void dispose() {
@@ -88,19 +117,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (value == null || value.trim().isEmpty) {
       return null;
     }
-
     final diameter = double.tryParse(value.trim());
-
     if (diameter == null || diameter <= 0) {
       return 'Enter a valid diameter.';
     }
-
     return null;
   }
 
   Future<void> _saveProduct() async {
     if (!_formKey.currentState!.validate()) return;
-
     if (_selectedBrandId == null || _selectedCategoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select a brand and category.')),
@@ -108,49 +133,83 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       return;
     }
 
+    if (_existingImageUrls.isEmpty && _selectedImages.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please add at least one product image.')),
+      );
+      return;
+    }
     setState(() => _isSaving = true);
-
     try {
       final viewModel = ref.read(adminProductViewModelProvider.notifier);
 
-      // Upload selected images and collect their public URLs.
-      final imageUrls = _selectedImages.isEmpty
+      // Upload only newly selected images.
+      final uploadedImageUrls = _selectedImages.isEmpty
           ? <String>[]
           : await viewModel.uploadProductImages(_selectedImages);
 
-      // Save product details along with the image URLs.
-      await viewModel.addProduct(
-        brandId: _selectedBrandId!,
-        categoryId: _selectedCategoryId!,
-        name: _nameController.text.trim(),
-        referenceNo: _referenceController.text.trim(),
-        description: _optionalValue(_descriptionController),
-        movementType: _optionalValue(_movementController),
-        caseDiameterMm: _diameterController.text.trim().isEmpty
-            ? null
-            : double.parse(_diameterController.text.trim()),
-        waterResistance: _optionalValue(_waterResistanceController),
-        price: double.parse(_priceController.text.trim()),
-        stockQty: int.parse(_stockController.text.trim()),
-        imageUrls: imageUrls,
-      );
+      // Combine retained existing images with newly uploaded images.
+      final finalImageUrls = [..._existingImageUrls, ...uploadedImageUrls];
 
-      if (!mounted) return;
+      final diameterText = _diameterController.text.trim();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Product added successfully.'),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      if (_isEditing) {
+        await viewModel.updateProduct(
+          productId: widget.product!.id,
+          brandId: _selectedBrandId!,
+          categoryId: _selectedCategoryId!,
+          name: _nameController.text.trim(),
+          referenceNo: _referenceController.text.trim(),
+          description: _optionalValue(_descriptionController),
+          movementType: _optionalValue(_movementController),
+          caseDiameterMm: diameterText.isEmpty
+              ? null
+              : double.parse(diameterText),
+          waterResistance: _optionalValue(_waterResistanceController),
+          price: double.parse(_priceController.text.trim()),
+          stockQty: int.parse(_stockController.text.trim()),
+          imageUrls: finalImageUrls,
+        );
+      } else {
+        await viewModel.addProduct(
+          brandId: _selectedBrandId!,
+          categoryId: _selectedCategoryId!,
+          name: _nameController.text.trim(),
+          referenceNo: _referenceController.text.trim(),
+          description: _optionalValue(_descriptionController),
+          movementType: _optionalValue(_movementController),
+          caseDiameterMm: diameterText.isEmpty
+              ? null
+              : double.parse(diameterText),
+          waterResistance: _optionalValue(_waterResistanceController),
+          price: double.parse(_priceController.text.trim()),
+          stockQty: int.parse(_stockController.text.trim()),
+          imageUrls: finalImageUrls,
+        );
+      }
 
-      context.pop();
-    } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Unable to add product: $error'),
+          content: Text(
+            _isEditing
+                ? 'Product updated successfully.'
+                : 'Product added successfully.',
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
+      context.pop();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isEditing
+                ? 'Unable to update product: $error'
+                : 'Unable to add product: $error',
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -163,7 +222,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   String? _optionalValue(TextEditingController controller) {
     final value = controller.text.trim();
-
     return value.isEmpty ? null : value;
   }
 
@@ -179,6 +237,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _selectedImages
       ..clear()
       ..addAll(images);
+  }
+
+  void _updateExistingImages(List<String> imageUrls) {
+    _existingImageUrls = List<String>.from(imageUrls);
   }
 
   Widget _buildForm(
@@ -215,8 +277,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   stockValidator: _stockValidator,
                   diameterValidator: _diameterValidator,
                   imagePicker: ProductImagePicker(
+                    key: ValueKey(widget.product?.id ?? 'new'),
                     enabled: !_isSaving,
+                    initialImageUrls: _existingImageUrls,
                     onChanged: _updateImages,
+                    onExistingImagesChanged: _updateExistingImages,
                   ),
                 ),
                 const SizedBox(height: 30),
@@ -248,9 +313,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   color: AppColors.background,
                 ),
               )
-            : const Text(
-                'Save Product',
-                style: TextStyle(fontWeight: FontWeight.bold),
+            : Text(
+                _isEditing ? 'Update Product' : 'Save Product',
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
       ),
     );
@@ -264,7 +329,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Add Product'),
+        title: Text(_isEditing ? 'Edit Product' : 'Add Product'),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
       ),

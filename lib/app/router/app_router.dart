@@ -239,6 +239,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               return AdminProductDetailsScreen(product: product);
             },
           ),
+
+          // Edit an existing product.
+          GoRoute(
+            path: '/admin/products/edit',
+            builder: (context, state) {
+              final product = state.extra;
+
+              if (product is! ProductModel) {
+                return const AdminProductsScreen();
+              }
+
+              return AddProductScreen(product: product);
+            },
+          ),
         ],
       ),
 
