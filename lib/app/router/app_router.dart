@@ -33,6 +33,9 @@ import 'package:wristern_app/features/admin/navigation/views/admin_navigation_sh
 import 'package:wristern_app/features/admin/products/views/admin_products_screen.dart';
 import 'package:wristern_app/features/admin/products/views/add_product_screen.dart';
 import 'package:wristern_app/features/admin/products/views/admin_product_details_screen.dart';
+import 'package:wristern_app/features/admin/categories/models/admin_category_model.dart';
+import 'package:wristern_app/features/admin/categories/views/admin_categories_screen.dart';
+import 'package:wristern_app/features/admin/categories/views/category_form_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -217,6 +220,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AdminDashboardScreen(),
           ),
 
+          // Admin Products.
           GoRoute(
             path: '/admin/products',
             builder: (context, state) => const AdminProductsScreen(),
@@ -240,7 +244,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             },
           ),
 
-          // Edit an existing product.
           GoRoute(
             path: '/admin/products/edit',
             builder: (context, state) {
@@ -251,6 +254,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               }
 
               return AddProductScreen(product: product);
+            },
+          ),
+
+          // Admin Categories.
+          GoRoute(
+            path: '/admin/categories',
+            builder: (context, state) => const AdminCategoriesScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/categories/add',
+            builder: (context, state) => const CategoryFormScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/categories/edit',
+            builder: (context, state) {
+              final category = state.extra;
+
+              if (category is! AdminCategoryModel) {
+                return const AdminCategoriesScreen();
+              }
+
+              return CategoryFormScreen(category: category);
             },
           ),
         ],
