@@ -36,6 +36,7 @@ import 'package:wristern_app/features/admin/products/views/admin_product_details
 import 'package:wristern_app/features/admin/categories/models/admin_category_model.dart';
 import 'package:wristern_app/features/admin/categories/views/admin_categories_screen.dart';
 import 'package:wristern_app/features/admin/categories/views/category_form_screen.dart';
+import 'package:wristern_app/features/admin/inventory/views/admin_inventory_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -279,6 +280,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
               return CategoryFormScreen(category: category);
             },
+          ),
+
+          // Admin Inventory.
+          GoRoute(
+            path: '/admin/inventory',
+            builder: (context, state) => const AdminInventoryScreen(),
           ),
         ],
       ),
