@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
-import 'package:wristern_app/features/user/orders/models/order_model.dart';
+import 'package:wristern_app/features/shared/orders/models/order_model.dart';
 import 'package:wristern_app/features/user/orders/viewmodels/order_viewmodel.dart';
 import 'package:wristern_app/features/user/orders/widgets/order_item_card.dart';
 import 'package:wristern_app/features/user/orders/widgets/order_status_timeline.dart';

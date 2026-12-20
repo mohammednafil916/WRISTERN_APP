@@ -19,7 +19,7 @@ import 'package:wristern_app/features/user/catalog/views/product_details_screen.
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/orders/views/order_details_screen.dart';
-import 'package:wristern_app/features/user/orders/models/order_model.dart';
+import 'package:wristern_app/features/shared/orders/models/order_model.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
 import 'package:wristern_app/features/user/cart/views/cart_screen.dart';

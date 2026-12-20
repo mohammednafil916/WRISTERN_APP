@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
-import 'package:wristern_app/features/user/orders/models/order_item_model.dart';
+import 'package:wristern_app/features/shared/orders/models/order_item_model.dart';
 
 class OrderItemCard extends StatelessWidget {
   final OrderItemModel item;

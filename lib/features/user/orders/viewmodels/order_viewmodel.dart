@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wristern_app/features/user/orders/models/order_model.dart';
-import 'package:wristern_app/features/user/orders/models/order_item_model.dart';
+import 'package:wristern_app/features/shared/orders/models/order_model.dart';
+import 'package:wristern_app/features/shared/orders/models/order_item_model.dart';
 import 'package:wristern_app/features/user/orders/repositories/order_repository.dart';
 
 // Order Repository Provider.
