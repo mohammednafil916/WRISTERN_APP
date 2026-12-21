@@ -15,21 +15,16 @@ class ProfileViewModel extends AsyncNotifier<ProfileModel?> {
   Future<ProfileModel?> build() async {
     _repository = ref.watch(profileRepositoryProvider);
 
-    // Wait for authentication to finish loading.
     final authState = await ref.watch(authViewModelProvider.future);
 
-    // No profile is needed when nobody is logged in.
     if (authState.session == null) {
       return null;
     }
 
-    // Load the current user's profile.
     return _repository.getMyProfile();
   }
 
   Future<void> updateProfile({required String fullName, String? phone}) async {
-    state = const AsyncLoading();
-
     state = await AsyncValue.guard(() async {
       await _repository.updateProfile(fullName: fullName, phone: phone);
 

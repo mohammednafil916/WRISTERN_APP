@@ -42,6 +42,7 @@ import 'package:wristern_app/features/admin/orders/views/admin_orders_screen.dar
 import 'package:wristern_app/features/admin/orders/views/admin_order_details_screen.dart';
 import 'package:wristern_app/features/admin/banners/views/admin_banners_screen.dart';
 import 'package:wristern_app/features/admin/banners/views/admin_banner_form_screen.dart';
+import 'package:wristern_app/features/admin/profile/views/admin_profile_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -333,6 +334,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               }
 
               return AdminBannerFormScreen(banner: banner);
+            },
+          ),
+
+          // Admin Profile.
+          GoRoute(
+            path: '/admin/profile',
+            builder: (context, state) => const AdminProfileScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/profile/edit',
+            builder: (context, state) {
+              final profile = state.extra;
+
+              if (profile is! ProfileModel) {
+                return const AdminProfileScreen();
+              }
+
+              return EditProfileScreen(profile: profile);
             },
           ),
         ],
