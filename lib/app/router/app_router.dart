@@ -12,6 +12,7 @@ import 'package:wristern_app/features/shared/profile/models/profile_model.dart';
 import 'package:wristern_app/features/shared/profile/viewmodels/profile_viewmodel.dart';
 import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/shared/orders/models/order_model.dart';
+import 'package:wristern_app/features/shared/banners/models/banner_model.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
@@ -39,6 +40,8 @@ import 'package:wristern_app/features/admin/categories/views/category_form_scree
 import 'package:wristern_app/features/admin/inventory/views/admin_inventory_screen.dart';
 import 'package:wristern_app/features/admin/orders/views/admin_orders_screen.dart';
 import 'package:wristern_app/features/admin/orders/views/admin_order_details_screen.dart';
+import 'package:wristern_app/features/admin/banners/views/admin_banners_screen.dart';
+import 'package:wristern_app/features/admin/banners/views/admin_banner_form_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -296,7 +299,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AdminOrdersScreen(),
           ),
 
-          // Admin Order Details.
           GoRoute(
             path: '/admin/orders/details',
             builder: (context, state) {
@@ -307,6 +309,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               }
 
               return AdminOrderDetailsScreen(orderId: orderId);
+            },
+          ),
+
+          // Admin Banners.
+          GoRoute(
+            path: '/admin/banners',
+            builder: (context, state) => const AdminBannersScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/banners/add',
+            builder: (context, state) => const AdminBannerFormScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/banners/edit',
+            builder: (context, state) {
+              final banner = state.extra;
+
+              if (banner is! BannerModel) {
+                return const AdminBannersScreen();
+              }
+
+              return AdminBannerFormScreen(banner: banner);
             },
           ),
         ],

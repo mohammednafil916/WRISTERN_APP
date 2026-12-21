@@ -50,6 +50,14 @@ class AdminSidebar extends StatelessWidget {
     },
   ];
 
+  bool _isDestinationSelected(String path) {
+    if (path == '/admin') {
+      return selectedPath == path;
+    }
+
+    return selectedPath == path || selectedPath.startsWith('$path/');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -78,7 +86,7 @@ class AdminSidebar extends StatelessWidget {
               itemBuilder: (context, index) {
                 final destination = _destinations[index];
                 final path = destination['path'] as String;
-                final isSelected = selectedPath == path;
+                final isSelected = _isDestinationSelected(path);
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 6),
