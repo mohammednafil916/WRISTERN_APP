@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
 import 'package:wristern_app/features/shared/profile/viewmodels/profile_viewmodel.dart';
-import 'package:wristern_app/features/user/profile/widgets/profile_section.dart';
-import 'package:wristern_app/features/user/profile/widgets/profile_info_tile.dart';
-import 'package:wristern_app/features/user/profile/widgets/profile_menu_tile.dart';
-import 'package:wristern_app/features/user/profile/widgets/profile_logout_tile.dart';
+import 'package:wristern_app/features/shared/profile/widgets/profile_section.dart';
+import 'package:wristern_app/features/shared/profile/widgets/profile_info_tile.dart';
+import 'package:wristern_app/features/shared/profile/widgets/profile_menu_tile.dart';
+import 'package:wristern_app/features/shared/profile/widgets/profile_logout_tile.dart';
 import 'package:wristern_app/features/shared/profile/widgets/profile_avatar.dart';
 
 class ProfileScreen extends ConsumerWidget {
