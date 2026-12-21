@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wristern_app/features/brands/repositories/brand_repository.dart';
+import 'package:wristern_app/features/shared/brands/repositories/brand_repository.dart';
 
 class BrandViewModel extends AsyncNotifier<List<Map<String, dynamic>>> {
   late BrandRepository _brandRepository;
@@ -7,19 +7,16 @@ class BrandViewModel extends AsyncNotifier<List<Map<String, dynamic>>> {
   @override
   Future<List<Map<String, dynamic>>> build() async {
     _brandRepository = BrandRepository();
-
     return await _brandRepository.getBrands();
   }
 
   Future<void> addBrand(String name) async {
     await _brandRepository.addBrand(name);
-
     ref.invalidateSelf();
   }
 
   Future<void> updateBrand(String id, String newName) async {
     await _brandRepository.updateBrand(id, newName);
-
     ref.invalidateSelf();
   }
 
