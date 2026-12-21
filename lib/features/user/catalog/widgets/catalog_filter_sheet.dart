@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
-import 'package:wristern_app/features/brands/viewmodels/brand_viewmodel.dart';
+import 'package:wristern_app/features/shared/brands/viewmodels/brand_viewmodel.dart';
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/catalog/models/category_model.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/category_viewmodel.dart';
@@ -394,3 +394,4 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
     );
   }
 }
+

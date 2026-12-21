@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wristern_app/core/constants/app_colors.dart';
-import 'package:wristern_app/features/brands/viewmodels/brand_viewmodel.dart';
+import 'package:wristern_app/features/shared/brands/viewmodels/brand_viewmodel.dart';
 
 class HomeBrandsSection extends ConsumerWidget {
   final void Function(String brandId, String brandName) onBrandTap;
@@ -130,3 +130,4 @@ class HomeBrandsSection extends ConsumerWidget {
     );
   }
 }
+

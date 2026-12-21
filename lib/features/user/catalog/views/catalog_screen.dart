@@ -6,7 +6,7 @@ import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.d
 import 'package:wristern_app/features/shared/products/models/product_model.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/product_viewmodel.dart';
 import 'package:wristern_app/features/user/catalog/viewmodels/category_viewmodel.dart';
-import 'package:wristern_app/features/brands/viewmodels/brand_viewmodel.dart';
+import 'package:wristern_app/features/shared/brands/viewmodels/brand_viewmodel.dart';
 import 'package:wristern_app/features/user/catalog/widgets/product_card.dart';
 import 'package:wristern_app/features/user/catalog/widgets/catalog_search_field.dart';
 import 'package:wristern_app/features/user/catalog/widgets/catalog_filter_button.dart';
@@ -335,3 +335,4 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     );
   }
 }
+
