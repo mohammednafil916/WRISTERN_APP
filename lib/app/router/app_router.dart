@@ -11,6 +11,7 @@ import 'package:wristern_app/features/auth/views/otp_verification_screen.dart';
 import 'package:wristern_app/features/shared/profile/models/profile_model.dart';
 import 'package:wristern_app/features/shared/profile/viewmodels/profile_viewmodel.dart';
 import 'package:wristern_app/features/shared/products/models/product_model.dart';
+import 'package:wristern_app/features/shared/orders/models/order_model.dart';
 import 'package:wristern_app/features/user/home/views/user_home_screen.dart';
 import 'package:wristern_app/features/user/profile/views/profile_screen.dart';
 import 'package:wristern_app/features/user/profile/views/edit_profile_screen.dart';
@@ -19,7 +20,6 @@ import 'package:wristern_app/features/user/catalog/views/product_details_screen.
 import 'package:wristern_app/features/user/catalog/models/catalog_filter_model.dart';
 import 'package:wristern_app/features/user/orders/views/orders_screen.dart';
 import 'package:wristern_app/features/user/orders/views/order_details_screen.dart';
-import 'package:wristern_app/features/shared/orders/models/order_model.dart';
 import 'package:wristern_app/features/user/navigation/views/user_navigation_shell.dart';
 import 'package:wristern_app/features/user/favorites/views/favorites_screen.dart';
 import 'package:wristern_app/features/user/cart/views/cart_screen.dart';
@@ -37,6 +37,8 @@ import 'package:wristern_app/features/admin/categories/models/admin_category_mod
 import 'package:wristern_app/features/admin/categories/views/admin_categories_screen.dart';
 import 'package:wristern_app/features/admin/categories/views/category_form_screen.dart';
 import 'package:wristern_app/features/admin/inventory/views/admin_inventory_screen.dart';
+import 'package:wristern_app/features/admin/orders/views/admin_orders_screen.dart';
+import 'package:wristern_app/features/admin/orders/views/admin_order_details_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() {
@@ -286,6 +288,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/admin/inventory',
             builder: (context, state) => const AdminInventoryScreen(),
+          ),
+
+          // Admin Orders.
+          GoRoute(
+            path: '/admin/orders',
+            builder: (context, state) => const AdminOrdersScreen(),
+          ),
+
+          // Admin Order Details.
+          GoRoute(
+            path: '/admin/orders/details',
+            builder: (context, state) {
+              final orderId = state.extra;
+
+              if (orderId is! String || orderId.isEmpty) {
+                return const AdminOrdersScreen();
+              }
+
+              return AdminOrderDetailsScreen(orderId: orderId);
+            },
           ),
         ],
       ),
