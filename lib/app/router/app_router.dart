@@ -37,6 +37,8 @@ import 'package:wristern_app/features/admin/products/views/admin_product_details
 import 'package:wristern_app/features/admin/categories/models/admin_category_model.dart';
 import 'package:wristern_app/features/admin/categories/views/admin_categories_screen.dart';
 import 'package:wristern_app/features/admin/categories/views/category_form_screen.dart';
+import 'package:wristern_app/features/admin/brands/views/admin_brands_screen.dart';
+import 'package:wristern_app/features/admin/brands/views/brand_form_screen.dart';
 import 'package:wristern_app/features/admin/inventory/views/admin_inventory_screen.dart';
 import 'package:wristern_app/features/admin/orders/views/admin_orders_screen.dart';
 import 'package:wristern_app/features/admin/orders/views/admin_order_details_screen.dart';
@@ -261,6 +263,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               }
 
               return AddProductScreen(product: product);
+            },
+          ),
+
+          // Admin Brands.
+          GoRoute(
+            path: '/admin/brands',
+            builder: (context, state) => const AdminBrandsScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/brands/add',
+            builder: (context, state) => const BrandFormScreen(),
+          ),
+
+          GoRoute(
+            path: '/admin/brands/edit',
+            builder: (context, state) {
+              final brand = state.extra;
+
+              if (brand is! Map<String, dynamic>) {
+                return const AdminBrandsScreen();
+              }
+
+              return BrandFormScreen(brand: brand);
             },
           ),
 
