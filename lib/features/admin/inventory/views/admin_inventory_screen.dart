@@ -143,136 +143,144 @@ class _AdminInventoryScreenState extends ConsumerState<AdminInventoryScreen> {
               return matchesSearch && matchesFilter;
             }).toList();
 
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              children: [
-                const Text(
-                  'Inventory Management',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final availableWidth = constraints.maxWidth - 40;
 
-                const SizedBox(height: 6),
+                final crossAxisCount = availableWidth >= 1000
+                    ? 4
+                    : availableWidth >= 550
+                    ? 2
+                    : 1;
 
-                const Text(
-                  'Monitor and manage your product stock.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 1.65,
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(20),
                   children: [
-                    InventorySummaryCard(
-                      title: 'Total Products',
-                      count: totalProducts,
-                      icon: Icons.inventory_2_outlined,
-                      color: AppColors.primary,
-                    ),
-                    InventorySummaryCard(
-                      title: 'In Stock',
-                      count: inStockCount,
-                      icon: Icons.check_circle_outline,
-                      color: Colors.green,
-                    ),
-                    InventorySummaryCard(
-                      title: 'Low Stock',
-                      count: lowStockCount,
-                      icon: Icons.warning_amber_outlined,
-                      color: Colors.orange,
-                    ),
-                    InventorySummaryCard(
-                      title: 'Out of Stock',
-                      count: outOfStockCount,
-                      icon: Icons.remove_shopping_cart_outlined,
-                      color: Colors.red,
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 28),
-
-                const Text(
-                  'Product Stock',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                InventoryFilterBar(
-                  selectedFilter: _selectedFilter,
-                  onSearchChanged: (value) {
-                    setState(() {
-                      _searchQuery = value;
-                    });
-                  },
-                  onFilterChanged: (value) {
-                    setState(() {
-                      _selectedFilter = value;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                Text(
-                  '${filteredProducts.length} products found',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                if (filteredProducts.isEmpty)
-                  InventoryEmptyState(
-                    title: products.isEmpty
-                        ? 'No Products Available'
-                        : 'No Matching Products',
-                    message: products.isEmpty
-                        ? 'Add products before managing inventory.'
-                        : 'Try changing your search or stock filter.',
-                  )
-                else
-                  ...filteredProducts.map(
-                    (product) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: InventoryProductCard(
-                        product: product,
-                        onIncrease: () {
-                          _adjustStock(
-                            productId: product.id,
-                            quantityChange: 1,
-                          );
-                        },
-                        onDecrease: () {
-                          _adjustStock(
-                            productId: product.id,
-                            quantityChange: -1,
-                          );
-                        },
+                    const Text(
+                      'Inventory Management',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-              ],
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Monitor and manage your product stock.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Inventory summary cards.
+                    GridView.count(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisExtent: 116,
+                      children: [
+                        InventorySummaryCard(
+                          title: 'Total Products',
+                          count: totalProducts,
+                          icon: Icons.inventory_2_outlined,
+                          color: AppColors.primary,
+                        ),
+                        InventorySummaryCard(
+                          title: 'In Stock',
+                          count: inStockCount,
+                          icon: Icons.check_circle_outline,
+                          color: Colors.green,
+                        ),
+                        InventorySummaryCard(
+                          title: 'Low Stock',
+                          count: lowStockCount,
+                          icon: Icons.warning_amber_outlined,
+                          color: Colors.orange,
+                        ),
+                        InventorySummaryCard(
+                          title: 'Out of Stock',
+                          count: outOfStockCount,
+                          icon: Icons.remove_shopping_cart_outlined,
+                          color: Colors.red,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    const Text(
+                      'Product Stock',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    InventoryFilterBar(
+                      selectedFilter: _selectedFilter,
+                      onSearchChanged: (value) {
+                        setState(() {
+                          _searchQuery = value;
+                        });
+                      },
+                      onFilterChanged: (value) {
+                        setState(() {
+                          _selectedFilter = value;
+                        });
+                      },
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Text(
+                      '${filteredProducts.length} products found',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (filteredProducts.isEmpty)
+                      InventoryEmptyState(
+                        title: products.isEmpty
+                            ? 'No Products Available'
+                            : 'No Matching Products',
+                        message: products.isEmpty
+                            ? 'Add products before managing inventory.'
+                            : 'Try changing your search or stock filter.',
+                      )
+                    else
+                      ...filteredProducts.map(
+                        (product) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: InventoryProductCard(
+                            product: product,
+                            onIncrease: () {
+                              _adjustStock(
+                                productId: product.id,
+                                quantityChange: 1,
+                              );
+                            },
+                            onDecrease: () {
+                              _adjustStock(
+                                productId: product.id,
+                                quantityChange: -1,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             );
           },
         ),

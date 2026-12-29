@@ -18,7 +18,7 @@ class DashboardStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -35,9 +35,10 @@ class DashboardStatCard extends StatelessWidget {
             ),
             child: Icon(icon, color: iconColor, size: 25),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -47,13 +48,15 @@ class DashboardStatCard extends StatelessWidget {
                     color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
                   value,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 23,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,

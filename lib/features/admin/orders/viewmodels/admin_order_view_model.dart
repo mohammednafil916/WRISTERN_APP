@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'package:wristern_app/features/admin/dashboard/viewmodels/dashboard_viewmodel.dart';
 import 'package:wristern_app/features/admin/orders/repositories/admin_order_repository.dart';
 import 'package:wristern_app/features/shared/orders/models/order_model.dart';
 import 'package:wristern_app/features/shared/orders/models/order_item_model.dart';
@@ -61,6 +61,10 @@ class AdminOrderViewModel extends AsyncNotifier<List<OrderModel>> {
   }) async {
     await _repository.updateOrderStatus(orderId: orderId, newStatus: newStatus);
 
+    // Refresh orders.
     await refreshOrders();
+
+    // Refresh dashboard statistics.
+    await ref.read(dashboardViewModelProvider.notifier).refreshDashboard();
   }
 }

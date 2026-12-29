@@ -31,7 +31,6 @@ class InventoryProductCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product image
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Container(
@@ -57,104 +56,143 @@ class InventoryProductCard extends StatelessWidget {
                     ),
             ),
           ),
-
           const SizedBox(width: 14),
 
-          // Product information and stock controls
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isNarrow = constraints.maxWidth < 280;
 
-                const SizedBox(height: 5),
-
-                Text(
-                  'SKU: ${product.sku}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
-
-                if (product.brandName != null) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    product.brandName!,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: 10),
-
-                StockStatusBadge(stockQty: product.stockQty),
-
-                const SizedBox(height: 12),
-
-                Row(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Available Stock',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    IconButton(
-                      onPressed: product.stockQty > 0 ? onDecrease : null,
-                      icon: const Icon(Icons.remove_circle_outline),
-                      color: AppColors.primary,
-                      disabledColor: AppColors.textSecondary.withValues(
-                        alpha: 0.3,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(
-                        minWidth: 34,
-                        minHeight: 34,
-                      ),
-                    ),
-
                     Text(
-                      product.stockQty.toString(),
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'SKU: ${product.sku}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
                       ),
                     ),
 
-                    IconButton(
-                      onPressed: onIncrease,
-                      icon: const Icon(Icons.add_circle_outline),
-                      color: AppColors.primary,
-                      visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(
-                        minWidth: 34,
-                        minHeight: 34,
+                    if (product.brandName != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        product.brandName!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
+                    ],
+
+                    const SizedBox(height: 10),
+                    StockStatusBadge(stockQty: product.stockQty),
+                    const SizedBox(height: 12),
+
+                    if (isNarrow) ...[
+                      const Text(
+                        'Available Stock',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          _buildStockButton(
+                            icon: Icons.remove_circle_outline,
+                            onPressed: product.stockQty > 0 ? onDecrease : null,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(
+                              product.stockQty.toString(),
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          _buildStockButton(
+                            icon: Icons.add_circle_outline,
+                            onPressed: onIncrease,
+                          ),
+                        ],
+                      ),
+                    ] else
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Available Stock',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          _buildStockButton(
+                            icon: Icons.remove_circle_outline,
+                            onPressed: product.stockQty > 0 ? onDecrease : null,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Text(
+                              product.stockQty.toString(),
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          _buildStockButton(
+                            icon: Icons.add_circle_outline,
+                            onPressed: onIncrease,
+                          ),
+                        ],
+                      ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStockButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+  }) {
+    return IconButton(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      color: AppColors.primary,
+      disabledColor: AppColors.textSecondary.withValues(alpha: 0.3),
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+      padding: EdgeInsets.zero,
     );
   }
 }

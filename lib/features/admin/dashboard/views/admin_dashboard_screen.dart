@@ -53,7 +53,10 @@ class AdminDashboardScreen extends ConsumerWidget {
             },
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 1100;
+                final availableWidth = constraints.maxWidth - 48;
+
+                final isWide = availableWidth >= 1050;
+                final crossAxisCount = availableWidth >= 700 ? 2 : 1;
 
                 return SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -81,14 +84,12 @@ class AdminDashboardScreen extends ConsumerWidget {
 
                       // Statistics cards.
                       GridView.count(
-                        crossAxisCount: constraints.maxWidth >= 700 ? 2 : 1,
+                        crossAxisCount: crossAxisCount,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         mainAxisSpacing: 16,
                         crossAxisSpacing: 16,
-                        childAspectRatio: constraints.maxWidth >= 700
-                            ? 2.8
-                            : 3.5,
+                        mainAxisExtent: 112,
                         children: [
                           DashboardStatCard(
                             title: 'Total Products',
@@ -142,6 +143,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                         )
                       else
                         Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             DashboardOrderStatus(dashboard: dashboard),
                             const SizedBox(height: 16),

@@ -82,142 +82,158 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
                 .read(adminOrderViewModelProvider.notifier)
                 .itemCounts;
 
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              children: [
-                const Text(
-                  'Order Management',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Manage and track customer orders.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 24),
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final availableWidth = constraints.maxWidth - 40;
 
-                // Order summary.
-                GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 1.65,
+                final crossAxisCount = availableWidth >= 1000
+                    ? 4
+                    : availableWidth >= 550
+                    ? 2
+                    : 1;
+
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(20),
                   children: [
-                    OrderSummaryCard(
-                      title: 'Total Orders',
-                      count: orders.length,
-                      icon: Icons.receipt_long_outlined,
-                      color: AppColors.primary,
-                    ),
-                    OrderSummaryCard(
-                      title: 'Pending',
-                      count: countStatus('pending'),
-                      icon: Icons.pending_actions_outlined,
-                      color: Colors.orange,
-                    ),
-                    OrderSummaryCard(
-                      title: 'Confirmed',
-                      count: countStatus('confirmed'),
-                      icon: Icons.check_circle_outline,
-                      color: Colors.blue,
-                    ),
-                    OrderSummaryCard(
-                      title: 'Shipped',
-                      count: countStatus('shipped'),
-                      icon: Icons.local_shipping_outlined,
-                      color: Colors.purple,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-
-                const Text(
-                  'Customer Orders',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                OrderStatusFilter(
-                  selectedFilter: _selectedFilter,
-                  onSearchChanged: (value) {
-                    setState(() => _searchQuery = value);
-                  },
-                  onFilterChanged: (value) {
-                    setState(() => _selectedFilter = value);
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                Text(
-                  '${filteredOrders.length} orders found',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                if (filteredOrders.isEmpty)
-                  OrderEmptyState(
-                    title: orders.isEmpty
-                        ? 'No Orders Available'
-                        : 'No Matching Orders',
-                    message: orders.isEmpty
-                        ? 'Customer orders will appear here.'
-                        : 'Try changing your search or status filter.',
-                  )
-                else
-                  ...filteredOrders.map(
-                    (order) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: AdminOrderCard(
-                        order: order,
-                        itemCount: itemCounts[order.id] ?? 0,
-                        onTap: () {
-                          context.push(
-                            '/admin/orders/details',
-                            extra: order.id,
-                          );
-                        },
+                    const Text(
+                      'Order Management',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-
-                if (orders.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  const Divider(color: AppColors.surface),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      OrderStatusCount(
-                        label: 'Delivered',
-                        count: countStatus('delivered'),
-                        color: AppColors.success,
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Manage and track customer orders.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
                       ),
-                      OrderStatusCount(
-                        label: 'Cancelled',
-                        count: countStatus('cancelled'),
-                        color: AppColors.error,
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Order summary.
+                    GridView.count(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisExtent: 116,
+                      children: [
+                        OrderSummaryCard(
+                          title: 'Total Orders',
+                          count: orders.length,
+                          icon: Icons.receipt_long_outlined,
+                          color: AppColors.primary,
+                        ),
+                        OrderSummaryCard(
+                          title: 'Pending',
+                          count: countStatus('pending'),
+                          icon: Icons.pending_actions_outlined,
+                          color: Colors.orange,
+                        ),
+                        OrderSummaryCard(
+                          title: 'Confirmed',
+                          count: countStatus('confirmed'),
+                          icon: Icons.check_circle_outline,
+                          color: Colors.blue,
+                        ),
+                        OrderSummaryCard(
+                          title: 'Shipped',
+                          count: countStatus('shipped'),
+                          icon: Icons.local_shipping_outlined,
+                          color: Colors.purple,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    const Text(
+                      'Customer Orders',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    OrderStatusFilter(
+                      selectedFilter: _selectedFilter,
+                      onSearchChanged: (value) {
+                        setState(() => _searchQuery = value);
+                      },
+                      onFilterChanged: (value) {
+                        setState(() => _selectedFilter = value);
+                      },
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Text(
+                      '${filteredOrders.length} orders found',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (filteredOrders.isEmpty)
+                      OrderEmptyState(
+                        title: orders.isEmpty
+                            ? 'No Orders Available'
+                            : 'No Matching Orders',
+                        message: orders.isEmpty
+                            ? 'Customer orders will appear here.'
+                            : 'Try changing your search or status filter.',
+                      )
+                    else
+                      ...filteredOrders.map(
+                        (order) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: AdminOrderCard(
+                            order: order,
+                            itemCount: itemCounts[order.id] ?? 0,
+                            onTap: () {
+                              context.push(
+                                '/admin/orders/details',
+                                extra: order.id,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+
+                    if (orders.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      const Divider(color: AppColors.surface),
+                      const SizedBox(height: 12),
+
+                      Wrap(
+                        spacing: 24,
+                        runSpacing: 12,
+                        children: [
+                          OrderStatusCount(
+                            label: 'Delivered',
+                            count: countStatus('delivered'),
+                            color: AppColors.success,
+                          ),
+                          OrderStatusCount(
+                            label: 'Cancelled',
+                            count: countStatus('cancelled'),
+                            color: AppColors.error,
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              ],
+                  ],
+                );
+              },
             );
           },
         ),
