@@ -5,6 +5,47 @@ import 'package:wristern_app/features/auth/viewmodels/auth_viewmodel.dart';
 class ProfileLogoutTile extends ConsumerWidget {
   const ProfileLogoutTile({super.key});
 
+  Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Confirm Logout'),
+          content: const Text('Are you sure you want to logout?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text(
+                'Logout',
+                style: TextStyle(color: Color.fromARGB(255, 213, 25, 11)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await ref.read(authViewModelProvider.notifier).signOut();
+    } catch (error) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Logout failed. Please try again.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Center(
@@ -20,19 +61,7 @@ class ProfileLogoutTile extends ConsumerWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () async {
-              try {
-                await ref.read(authViewModelProvider.notifier).signOut();
-              } catch (error) {
-                if (!context.mounted) return;
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Logout failed. Please try again.'),
-                  ),
-                );
-              }
-            },
+            onTap: () => _handleLogout(context, ref),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
